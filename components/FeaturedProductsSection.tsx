@@ -60,7 +60,7 @@ export default function FeaturedProductsSection({
   return (
     <section
       id="featured"
-      className="py-16 px-4 md:px-14 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
+      className="py-24 md:py-28 px-4 md:px-14 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
     >
       <div className="">
         <div className="mb-10 hidden md:flex justify-between ">

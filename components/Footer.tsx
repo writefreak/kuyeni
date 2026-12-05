@@ -1,5 +1,6 @@
 import { ShoppingBag } from "lucide-react";
 import { CATEGORIES, STORE_INFO } from "../data/storeData";
+import Link from "next/link";
 
 export default function Footer() {
   return (
@@ -56,8 +57,17 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {STORE_INFO.name}. All rights reserved.
         </p>
-        <p>Fast nationwide dispatch with call confirmation.</p>
+        <p>Built by TageLabs.</p>
       </div>
+      <Link
+        href="https://tagelabs.vercel.app"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="hover:text-accent transition-colors text-xs text-text-muted"
+      >
+        {" "}
+        <p>Built by TageLabs.</p>
+      </Link>
     </footer>
   );
 }

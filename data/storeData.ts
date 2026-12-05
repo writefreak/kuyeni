@@ -30,20 +30,36 @@ export const STORE_INFO = {
 
 export const CATEGORIES: CategoryItem[] = [
   {
-    id: "tech-essentials",
-    name: "Tech Essentials",
-    itemsSummary: "Headphones, power accessories, mobile gear",
+    id: "smart-tech",
+    name: "Smart Tech",
+    itemsSummary: "Smart devices, power accessories, mobile gear",
     productCount: 14,
     image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "smart-living",
-    name: "Smart Living",
-    itemsSummary: "Portable blenders, smart home devices, kitchen aids",
+    id: "luxe-home-living",
+    name: "Luxe Home & Living",
+    itemsSummary: "Home accents, kitchen aids, everyday comforts",
     productCount: 11,
     image:
-      "https://images.unsplash.com/photo-1570222094114-d054a817e56b?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "travel-essentials",
+    name: "Travel Essentials",
+    itemsSummary: "Backpacks, travel adapters, compact power banks",
+    productCount: 7,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "car-tech",
+    name: "Car Tech",
+    itemsSummary: "Dash cams, GPS trackers, magnetic phone mounts",
+    productCount: 9,
+    image:
+      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "accessories",
@@ -52,30 +68,6 @@ export const CATEGORIES: CategoryItem[] = [
     productCount: 18,
     image:
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "car-gadgets",
-    name: "Car Gadgets",
-    itemsSummary: "Dash cams, GPS trackers, magnetic phone mounts",
-    productCount: 9,
-    image:
-      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "ai-travel-aid",
-    name: "AI Travel Aid",
-    itemsSummary: "Smart translators, compact power banks, travel adapters",
-    productCount: 7,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "wellness-aid",
-    name: "Wellness Aid",
-    itemsSummary: "Percussion massagers, smart scales, health monitors",
-    productCount: 10,
-    image:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "kicks",
@@ -94,12 +86,20 @@ export const CATEGORIES: CategoryItem[] = [
       "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "kids-toy",
-    name: "Kids Toy",
+    id: "kids-play",
+    name: "Kids & Play",
     itemsSummary: "Building blocks, plush companions, learning sets",
     productCount: 12,
     image:
       "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "wellness-self-care",
+    name: "Wellness & Self-Care",
+    itemsSummary: "Massagers, smart scales, self-care aids",
+    productCount: 10,
+    image:
+      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
   },
 ];
 
@@ -107,14 +107,13 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
   {
     id: "pro-extract-blender",
     name: "ProExtract Heavy-Duty Blender",
-    category: "Smart Living",
-    categoryId: "smart-living",
+    category: "Luxe Home & Living",
+    categoryId: "luxe-home-living",
     price: 50000,
     badge: "Best Seller",
     summary:
       "High-torque stainless blade system built for smoothies, dry spices, and daily meal prep without overheating.",
     highlights: [
-      "Video demo included on product page",
       "2-liter shatter-resistant jar",
       "1-year replacement warranty",
     ],
@@ -141,8 +140,8 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
   {
     id: "driveguard-dual-dashcam",
     name: "DriveGuard 1080p Dual Dash Cam",
-    category: "Car Gadgets",
-    categoryId: "car-gadgets",
+    category: "Car Tech",
+    categoryId: "car-tech",
     price: 45000,
     summary:
       "Wide-angle front and cabin recording with night clarity and automatic loop storage for daily commuters.",
@@ -157,8 +156,8 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
   {
     id: "therapulse-deep-massager",
     name: "TheraPulse Deep Tissue Massager",
-    category: "Wellness Aid",
-    categoryId: "wellness-aid",
+    category: "Wellness & Self-Care",
+    categoryId: "wellness-self-care",
     price: 38000,
     summary:
       "Quiet percussion recovery gun with four interchangeable heads for neck, shoulder, and post-workout relief.",
@@ -189,8 +188,8 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
   {
     id: "voyage-ai-pocket-translator",
     name: "Voyage Offline Voice Translator & Hub",
-    category: "AI Travel Aid",
-    categoryId: "ai-travel-aid",
+    category: "Travel Essentials",
+    categoryId: "travel-essentials",
     price: 55000,
     summary:
       "Two-way real-time voice translation across 40+ languages with built-in emergency power bank output.",
