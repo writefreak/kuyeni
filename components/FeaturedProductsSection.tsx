@@ -41,40 +41,17 @@ export default function FeaturedProductsSection({
               Featured Goods
             </h2>
             <p className="mt-2 text-text-secondary text-base max-w-xl">
-              Every listing shows the exact total price, the 30% upfront commitment deposit, and the 70% balance paid to the delivery rider.
+              Every listing shows the exact total price, the 30% upfront
+              commitment deposit, and the 70% balance paid to the delivery
+              rider.
             </p>
           </div>
-
-          {selectedCategory !== "all" && (
-            <button
-              type="button"
-              onClick={() => onSelectCategory("all")}
-              className="self-start sm:self-auto px-4 py-2 rounded-full bg-surface border border-border text-sm font-medium text-text-primary hover:border-accent transition-colors cursor-pointer"
-            >
-              Reset Filter ({FEATURED_PRODUCTS.length} Products)
-            </button>
-          )}
         </div>
-
-        {visibleProducts.length === 0 && selectedCategory !== "all" && (
-          <div className="mb-8 p-4 rounded-xl bg-surface border border-border text-sm text-text-secondary flex items-center justify-between gap-4">
-            <span>
-              New stock for this category is being uploaded. Showing current in-stock featured items below.
-            </span>
-            <button
-              type="button"
-              onClick={() => onSelectCategory("all")}
-              className="text-accent font-semibold shrink-0 cursor-pointer"
-            >
-              View All
-            </button>
-          </div>
-        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {productsToDisplay.map((product, index) => {
             const payNow = Math.round(
-              product.price * STORE_INFO.depositPercentage
+              product.price * STORE_INFO.depositPercentage,
             );
             const payRider = product.price - payNow;
 
@@ -85,7 +62,7 @@ export default function FeaturedProductsSection({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.4, delay: index * 0.05 }}
-                className="rounded-[var(--radius-md)] bg-surface border border-border overflow-hidden flex flex-col"
+                className="rounded-md bg-surface border border-border overflow-hidden flex flex-col"
               >
                 <div className="relative h-60 w-full bg-bg-primary overflow-hidden">
                   <Image

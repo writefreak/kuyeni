@@ -20,8 +20,18 @@ export default function CategoriesSection({
 }: CategoriesSectionProps) {
   const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
   const x = useMotionValue(0);
   const loopItems = [...categories, ...categories];
+
+  const moveTo = (value: number) => {
+    if (!trackRef.current) return;
+
+    const halfWidth = trackRef.current.scrollWidth / 2;
+    if (!halfWidth) return;
+
+    x.set(((value % halfWidth) - halfWidth) % halfWidth);
+  };
 
   useAnimationFrame((_, delta) => {
     if (paused || !trackRef.current) return;
@@ -30,13 +40,7 @@ export default function CategoriesSection({
     if (!halfWidth) return;
 
     const pixelsPerMs = halfWidth / (durationSeconds * 1000);
-    let nextX = x.get() - pixelsPerMs * delta;
-
-    if (Math.abs(nextX) >= halfWidth) {
-      nextX += halfWidth;
-    }
-
-    x.set(nextX);
+    moveTo(x.get() - pixelsPerMs * delta);
   });
 
   const handleAction = (categoryId: string) => {
@@ -71,11 +75,23 @@ export default function CategoriesSection({
           onMouseLeave={() => setPaused(false)}
           onTouchStart={() => setPaused(true)}
           onTouchEnd={() => setPaused(false)}
+          onTouchCancel={() => setPaused(false)}
         >
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex w-max gap-3 md:gap-6 transform-gpu will-change-transform"
+            onPointerDownCapture={() => {
+              dragged.current = false;
+            }}
+            onPan={(_, info) => {
+              if (Math.abs(info.offset.x) > 5) dragged.current = true;
+              moveTo(x.get() + info.delta.x);
+            }}
+            onClickCapture={(e) => {
+              if (dragged.current) e.stopPropagation();
+            }}
+            onDragStart={(e) => e.preventDefault()}
+            className="flex w-max gap-3 md:gap-6 transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
           >
             {loopItems.map((category, idx) => (
               <CatCards

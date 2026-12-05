@@ -30,7 +30,7 @@ export default function CatCards({
     <article
       onClick={() => onAction?.(id)}
       // className={`group relative w-72 sm:w-80 aspect-[16/10] shrink-0 rounded-2xl liquid-glass border transition-colors overflow-hidden cursor-pointer ${
-      className={`group relative w-52 sm:w-80 aspect-[3/4] sm:aspect-[16/10] shrink-0 rounded-2xl transition-colors overflow-hidden cursor-pointer ${
+      className={`group relative w-52 sm:w-64 aspect-[3/4] shrink-0 rounded-2xl transition-colors overflow-hidden cursor-pointer ${
         isSelected ? "" : ""
       } ${className}`}
     >
@@ -39,7 +39,7 @@ export default function CatCards({
         alt={imageAlt ?? title}
         fill
         className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-        sizes="(max-width: 640px) 208px, 320px"
+        sizes="(max-width: 640px) 208px, 256px"
       />
 
       <div
@@ -63,9 +63,8 @@ export default function CatCards({
               e.stopPropagation();
               onAction?.(id);
             }}
-            className="inline-flex items-center gap-1 py-1 px-2.5 rounded-full bg-accent hover:bg-accent-hover text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="hidden md:flex items-center justify-center h-8 w-8 rounded-full liquid-glass text-black text-xs font-semibold transition-colors cursor-pointer"
           >
-            <span>{actionLabel}</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
         </div>

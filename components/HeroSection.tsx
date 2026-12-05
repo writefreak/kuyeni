@@ -23,7 +23,7 @@ export default function HeroSection() {
 
   return (
     <section ref={sectionRef} className="">
-      <div className="relative min-h-[480px] md:min-h-screen overflow-hidden ">
+      <div className="relative min-h-[520px] md:min-h-screen overflow-hidden ">
         <motion.div
           style={{ y: mediaY }}
           className="absolute -inset-y-12 inset-x-0 transform-gpu backface-hidden"
