@@ -75,8 +75,7 @@ export default function HeroSection() {
               }}
               className="text-3xl md:text-[58px] md:max-w-full max-w-sm font-extrabold leading-[1.12] tracking-tight"
             >
-              Premium Lifestyle Essentials for{" "}
-              <br className="hidden md:block" /> Modern Living
+              Premium Lifestyle Essentials for <br className="" /> Modern Living
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 28 }}
