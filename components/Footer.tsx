@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-surface border-t border-border py-12 px-4 md:px-8">
+    <footer className="bg-surface border-t border-border py-16 px-4 md:px-8">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-border">
         <div>
           <a
@@ -48,7 +48,12 @@ export default function Footer() {
             Customer Care
           </h3>
           <ul className="mt-3 space-y-2 text-xs md:text-sm text-text-secondary">
-            <li>Website: {STORE_INFO.domain}</li>
+            <Link
+              href="/privacy-policy"
+              className="hover:text-accent transition-colors text-xs md:text-sm"
+            >
+              Privacy Policy
+            </Link>
             <li>Email: {STORE_INFO.email}</li>
             <li>WhatsApp: {STORE_INFO.whatsappDisplay}</li>
             <li>Payment Terms: 30% Now, 70% to Rider</li>
@@ -62,12 +67,6 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {STORE_INFO.name}. All rights reserved.
           </p>
-          <Link
-            href="/privacy-policy"
-            className="hover:text-accent transition-colors text-xs text-text-muted"
-          >
-            Privacy Policy
-          </Link>
         </div>
         <Link
           href="https://tagelabs.vercel.app"

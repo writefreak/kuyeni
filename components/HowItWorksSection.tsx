@@ -18,7 +18,7 @@ const STEPS = [
   {
     title: "Fill the Quick Order Form",
     description:
-      "Choose your quantity, then enter your name, phone number, and delivery address. Your deposit and rider balance calculate automatically.",
+      "Choose your quantity, then enter your name, phone number, and delivery address. Your 30% deposit and rider balance will be calculated automatically.",
     icon: ClipboardCheck,
   },
   {
@@ -82,10 +82,10 @@ export default function HowItWorksSection() {
                 >
                   <div className="relative h-full transition-transform duration-300 group-hover:-translate-y-1">
                     <div className="notch-card flex h-full min-h-56 flex-col justify-start rounded-3xl bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 p-6 pt-16">
-                      <h3 className="mb-2 text-sm md:text-base font-bold tracking-tight text-balance text-text-primary">
+                      <h3 className="mb-2 text-base font-bold tracking-tight text-balance text-text-primary">
                         {step.title}
                       </h3>
-                      <p className="text-xs md:text-sm leading-relaxed text-text-secondary">
+                      <p className="text-sm leading-relaxed text-text-secondary">
                         {step.description}
                       </p>
                     </div>

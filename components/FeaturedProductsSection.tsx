@@ -63,7 +63,7 @@ export default function FeaturedProductsSection({
       className="py-24 md:py-28 px-4 md:px-14 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
     >
       <div className="">
-        <div className="mb-10 hidden md:flex justify-between ">
+        <div className="mb-10 flex justify-between ">
           <div className="">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
               Featured Goods
@@ -87,7 +87,7 @@ export default function FeaturedProductsSection({
         <div
           ref={trackRef}
           onScroll={handleScroll}
-          className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-5 md:overflow-visible"
+          className="flex gap-3 overflow-x-auto overflow-y-hidden py-1 scrollbar-none [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:py-0"
         >
           {productsToDisplay.map((product, index) => (
             <motion.div
@@ -101,6 +101,16 @@ export default function FeaturedProductsSection({
               <ProductCard product={product} onSelect={onOrderProduct} />
             </motion.div>
           ))}
+        </div>
+
+        <div className="mt-8 md:hidden flex justify-center ">
+          <Link
+            href="#"
+            className="inline-flex items-center underline text-accent text-sm font-semibold "
+          >
+            Explore all goods
+            <ArrowUpRight className="size-4" />
+          </Link>
         </div>
 
         {lastIndex > 0 && (
@@ -125,15 +135,6 @@ export default function FeaturedProductsSection({
             ))}
           </div>
         )}
-        <div className="mt-8 flex justify-center md:hidden">
-          <Link
-            href="#"
-            className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors"
-          >
-            <span>Explore all goods</span>
-            <ArrowUpRight className="size-4" />
-          </Link>
-        </div>
       </div>
     </section>
   );
