@@ -59,7 +59,7 @@ export default function FeaturedProductsSection({
   return (
     <section
       id="featured"
-      className="py-16 px-4 sm:px-6 lg:px-8 bg-bg-secondary border-y border-border"
+      className="py-16 px-4 sm:px-6 lg:px-8 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
     >
       <div className="max-w-5xl mx-auto">
         <div className="mb-10">

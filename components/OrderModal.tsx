@@ -1,27 +1,92 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, CheckCircle2, PhoneCall, ShieldCheck } from "lucide-react";
-import { ProductItem, STORE_INFO, formatNaira } from "../data/storeData";
+import { X, Check, CheckCircle2 } from "lucide-react";
+import { STORE_INFO, formatNaira, type ProductItem } from "../data/storeData";
 
 interface OrderModalProps {
   product: ProductItem | null;
   onClose: () => void;
 }
 
+interface OrderDialogProps {
+  product: ProductItem;
+  onClose: () => void;
+}
+
+const MAX_QUANTITY = 10;
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+const hiddenScrollbar =
+  "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden overscroll-contain";
+
+const fieldClass =
+  "w-full px-4 py-3 rounded-xl bg-bg-primary border border-border text-base sm:text-sm text-text-primary focus:outline-none focus:border-accent";
+
+const sliderClass =
+  "relative w-full h-5 appearance-none bg-transparent cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-4 [&::-webkit-slider-thumb]:border-accent [&::-webkit-slider-thumb]:shadow-md [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-4 [&::-moz-range-thumb]:border-accent";
+
+function subscribeToViewport(onChange: () => void) {
+  const media = window.matchMedia(DESKTOP_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeToViewport,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => false,
+  );
+}
+
 export default function OrderModal({ product, onClose }: OrderModalProps) {
+  return (
+    <AnimatePresence>
+      {product && (
+        <OrderDialog key={product.id} product={product} onClose={onClose} />
+      )}
+    </AnimatePresence>
+  );
+}
+
+function OrderDialog({ product, onClose }: OrderDialogProps) {
   const [customerName, setCustomerName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [quantity, setQuantity] = useState<1 | 2>(1);
+  const [quantity, setQuantity] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const isDesktop = useIsDesktop();
 
-  if (!product) return null;
+  const total = product.price * quantity;
+  const deposit = Math.round(total * STORE_INFO.depositPercentage);
+  const balance = total - deposit;
+  const progress = ((quantity - 1) / (MAX_QUANTITY - 1)) * 100;
+  const hidden = isDesktop
+    ? { opacity: 0, scale: 0.96 }
+    : { opacity: 1, y: "100%" };
 
-  const totalAmount = product.price * quantity;
-  const payNowAmount = Math.round(totalAmount * STORE_INFO.depositPercentage);
-  const riderBalanceAmount = totalAmount - payNowAmount;
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -29,244 +94,179 @@ export default function OrderModal({ product, onClose }: OrderModalProps) {
     setIsSubmitted(true);
   };
 
-  const resetAndClose = () => {
-    setCustomerName("");
-    setPhone("");
-    setAddress("");
-    setQuantity(1);
-    setIsSubmitted(false);
-    onClose();
-  };
-
   return (
-    <AnimatePresence>
-      <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-6 bg-black/55 backdrop-blur-xs"
+    >
+      <motion.div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="order-modal-title"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs"
+        aria-label={product.name}
+        initial={hidden}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={hidden}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex flex-col w-full max-h-[92dvh] md:max-w-4xl md:h-[40rem] rounded-t-3xl md:rounded-3xl bg-surface overflow-hidden shadow-2xl"
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          transition={{ duration: 0.22 }}
-          className="relative w-full max-w-lg rounded-[var(--radius-lg)] bg-surface border border-border shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-3 right-3 z-20 flex items-center justify-center size-9 rounded-full liquid-glass text-text-primary cursor-pointer"
         >
-          <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-bg-primary">
-            <h3
-              id="order-modal-title"
-              className="text-lg font-bold text-text-primary"
-            >
-              {isSubmitted ? "Order Confirmation" : "Complete Your Order"}
-            </h3>
-            <button
-              type="button"
-              onClick={resetAndClose}
-              aria-label="Close order modal"
-              className="p-1.5 rounded-full text-text-secondary hover:bg-border transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+          <X className="size-4" />
+        </button>
+
+        <div
+          className={`flex-1 min-h-0 overflow-y-auto md:flex md:overflow-hidden ${hiddenScrollbar}`}
+        >
+          <div className="relative aspect-[4/3] md:aspect-auto md:w-1/2 shrink-0">
+            <Image
+              src={product.image}
+              alt={product.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 767px) 100vw, 448px"
+            />
+            {product.badge && (
+              <span className="absolute top-3 left-3 liquid-glass text-xs font-semibold text-text-primary px-3 py-1 rounded-full">
+                {product.badge}
+              </span>
+            )}
           </div>
 
-          <div className="p-6">
+          <div className={`md:w-1/2 md:overflow-y-auto ${hiddenScrollbar}`}>
             {isSubmitted ? (
-              <div className="py-6 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-whatsapp/15 text-whatsapp flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h4 className="text-2xl font-extrabold text-text-primary">
+              <div className="flex flex-col items-center justify-center gap-4 p-8 text-center md:h-full">
+                <CheckCircle2 className="size-12 text-whatsapp" />
+                <h2 className="text-2xl font-bold text-text-primary">
                   Thank you, we will call you to confirm.
-                </h4>
-                <p className="text-sm text-text-secondary max-w-sm mx-auto leading-relaxed">
-                  Your order for{" "}
-                  <span className="font-semibold text-text-primary">
-                    {quantity}x {product.name}
-                  </span>{" "}
-                  has been recorded. Keep your line{" "}
-                  <span className="font-semibold text-text-primary">
-                    {phone}
-                  </span>{" "}
-                  reachable for immediate dispatch confirmation.
+                </h2>
+                <p className="text-sm text-text-secondary">
+                  {quantity} × {product.name}. Your deposit is{" "}
+                  {formatNaira(deposit)}.
                 </p>
-
-                <div className="p-4 rounded-xl bg-bg-primary border border-border text-left text-xs space-y-1.5">
-                  <div className="flex justify-between">
-                    <span className="text-text-secondary">Order Total:</span>
-                    <span className="font-bold text-text-primary">
-                      {formatNaira(totalAmount)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-text-secondary">
-                      Deposit to Pay Now (30%):
-                    </span>
-                    <span className="font-bold text-accent">
-                      {formatNaira(payNowAmount)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-text-secondary">
-                      Balance to Rider (70%):
-                    </span>
-                    <span className="font-semibold text-text-primary">
-                      {formatNaira(riderBalanceAmount)}
-                    </span>
-                  </div>
-                </div>
-
                 <button
                   type="button"
-                  onClick={resetAndClose}
+                  onClick={onClose}
                   className="w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition-colors cursor-pointer"
                 >
                   Back to Store
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="p-4 rounded-xl bg-bg-primary border border-border">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-semibold text-accent">
-                        {product.category}
-                      </p>
-                      <h4 className="text-base font-bold text-text-primary">
-                        {product.name}
-                      </h4>
+              <form onSubmit={handleSubmit}>
+                <div className="p-5 md:p-7 space-y-6">
+                  <div className="md:pr-8">
+                    <h2 className="text-xl md:text-2xl font-bold text-balance text-text-primary">
+                      {product.name}
+                    </h2>
+                    <p className="mt-1 text-2xl font-extrabold font-heading text-text-primary">
+                      {formatNaira(product.price)}
+                    </p>
+                    <p className="mt-3 text-sm leading-relaxed text-pretty text-text-secondary">
+                      {product.summary}
+                    </p>
+                  </div>
+
+                  <ul className="space-y-2">
+                    {product.highlights.map((item) => (
+                      <li
+                        key={item}
+                        className="flex items-center gap-2 text-sm text-text-secondary"
+                      >
+                        <Check className="size-4 shrink-0 text-accent" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div>
+                    <div className="flex items-center justify-between text-sm font-semibold text-text-primary">
+                      <label htmlFor="order-quantity">Quantity</label>
+                      <span>{quantity}</span>
                     </div>
-                    <span className="text-base font-extrabold font-heading text-text-primary">
-                      {formatNaira(product.price)} / unit
+                    <div className="relative mt-3 flex items-center">
+                      <div className="absolute inset-x-0 h-1.5 rounded-full bg-border overflow-hidden">
+                        <div
+                          className="h-full bg-accent"
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                      <input
+                        id="order-quantity"
+                        type="range"
+                        min={1}
+                        max={MAX_QUANTITY}
+                        value={quantity}
+                        onChange={(e) => setQuantity(Number(e.target.value))}
+                        className={sliderClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <input
+                      type="text"
+                      required
+                      autoComplete="name"
+                      aria-label="Full name"
+                      placeholder="Full name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className={fieldClass}
+                    />
+                    <input
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      aria-label="Phone number"
+                      placeholder="Phone number"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className={fieldClass}
+                    />
+                    <textarea
+                      rows={2}
+                      required
+                      autoComplete="street-address"
+                      aria-label="Delivery address and state"
+                      placeholder="Delivery address and state"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className={`${fieldClass} resize-none`}
+                    />
+                  </div>
+                </div>
+
+                <div className="sticky bottom-0 p-4 md:px-7 border-t border-border bg-surface">
+                  <div className="flex justify-between text-sm text-text-secondary">
+                    <span>Total</span>
+                    <span className="font-bold text-text-primary">
+                      {formatNaira(total)}
                     </span>
                   </div>
-
-                  <div className="mt-3 pt-3 border-t border-border text-xs space-y-1">
-                    <div className="flex justify-between">
-                      <span className="text-text-secondary">
-                        Total ({quantity} {quantity === 1 ? "unit" : "units"}):
-                      </span>
-                      <span className="font-bold text-text-primary">
-                        {formatNaira(totalAmount)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-text-secondary">
-                        Pay Now (30% Deposit):
-                      </span>
-                      <span className="font-bold text-accent">
-                        {formatNaira(payNowAmount)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-text-secondary">
-                        Balance to Rider (70%):
-                      </span>
-                      <span className="font-semibold text-text-primary">
-                        {formatNaira(riderBalanceAmount)}
-                      </span>
-                    </div>
+                  <div className="mt-1 flex justify-between text-sm text-text-secondary">
+                    <span>Pay rider on delivery</span>
+                    <span>{formatNaira(balance)}</span>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-text-secondary mb-1.5">
-                    Select Quantity
-                  </label>
-                  <div className="grid grid-cols-2 gap-3">
-                    {([1, 2] as const).map((qty) => (
-                      <button
-                        key={qty}
-                        type="button"
-                        onClick={() => setQuantity(qty)}
-                        className={`py-2.5 px-4 rounded-xl border text-sm font-semibold transition-colors cursor-pointer ${
-                          quantity === qty
-                            ? "border-accent bg-accent-soft text-accent"
-                            : "border-border bg-bg-primary text-text-primary hover:border-text-muted"
-                        }`}
-                      >
-                        {qty} {qty === 1 ? "Unit" : "Units"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="order-name"
-                    className="block text-xs font-semibold text-text-secondary mb-1.5"
+                  <button
+                    type="submit"
+                    className="mt-3 w-full py-3.5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition-colors cursor-pointer"
                   >
-                    Full Name
-                  </label>
-                  <input
-                    id="order-name"
-                    type="text"
-                    required
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Enter your full name"
-                    className="w-full px-4 py-3 rounded-xl bg-bg-primary border border-border text-sm text-text-primary focus:outline-none focus:border-accent"
-                  />
+                    Order with {formatNaira(deposit)} deposit
+                  </button>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="order-phone"
-                    className="block text-xs font-semibold text-text-secondary mb-1.5"
-                  >
-                    Phone Number (For Call Confirmation)
-                  </label>
-                  <input
-                    id="order-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. 0803 123 4567"
-                    className="w-full px-4 py-3 rounded-xl bg-bg-primary border border-border text-sm text-text-primary focus:outline-none focus:border-accent"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="order-address"
-                    className="block text-xs font-semibold text-text-secondary mb-1.5"
-                  >
-                    Full Delivery Address & State
-                  </label>
-                  <textarea
-                    id="order-address"
-                    rows={2}
-                    required
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Street address, landmark, city, and state"
-                    className="w-full px-4 py-3 rounded-xl bg-bg-primary border border-border text-sm text-text-primary focus:outline-none focus:border-accent resize-none"
-                  />
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-text-secondary bg-bg-primary p-3 rounded-xl border border-border">
-                  <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-                  <span>
-                    Instant SMS & email notification dispatched to KUYENI upon
-                    submission.
-                  </span>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-white font-semibold text-sm transition-colors cursor-pointer"
-                >
-                  <PhoneCall className="w-4 h-4" />
-                  <span>
-                    Confirm Order ({formatNaira(payNowAmount)} Deposit)
-                  </span>
-                </button>
               </form>
             )}
           </div>
-        </motion.div>
-      </div>
-    </AnimatePresence>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }
