@@ -1,20 +1,45 @@
 "use client";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { CATEGORIES } from "../data/storeData";
+import { useState, useRef } from "react";
+import { motion, useMotionValue, useAnimationFrame } from "framer-motion";
+import { CATEGORIES, type CategoryItem } from "../data/storeData";
+import CatCards from "./home/cat-cards";
 
 interface CategoriesSectionProps {
+  categories?: CategoryItem[];
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
+  durationSeconds?: number;
 }
 
 export default function CategoriesSection({
+  categories = CATEGORIES,
   selectedCategory,
   onSelectCategory,
+  durationSeconds = 36,
 }: CategoriesSectionProps) {
-  const handleCategoryClick = (categoryId: string) => {
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const loopItems = [...categories, ...categories];
+
+  useAnimationFrame((_, delta) => {
+    if (paused || !trackRef.current) return;
+
+    const halfWidth = trackRef.current.scrollWidth / 2;
+    if (!halfWidth) return;
+
+    const pixelsPerMs = halfWidth / (durationSeconds * 1000);
+    let nextX = x.get() - pixelsPerMs * delta;
+
+    if (Math.abs(nextX) >= halfWidth) {
+      nextX += halfWidth;
+    }
+
+    x.set(nextX);
+  });
+
+  const handleAction = (categoryId: string) => {
     onSelectCategory(categoryId);
     const featuredEl = document.getElementById("featured");
     if (featuredEl) {
@@ -23,12 +48,12 @@ export default function CategoriesSection({
   };
 
   return (
-    <section id="categories" className="py-16 px-4 sm:px-6 lg:px-8">
+    <section id="categories" className="py-16 md:py-28 px-4 md:px-12 ">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div>
+          <div className=" ">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-              Shop by Category
+              Explore by Category
             </h2>
             <p className="mt-2 text-text-secondary text-base max-w-xl">
               Select a department to filter available products or explore our
@@ -39,64 +64,39 @@ export default function CategoriesSection({
             <button
               type="button"
               onClick={() => onSelectCategory("all")}
-              className="self-start sm:self-auto text-sm font-semibold text-accent hover:text-accent-hover underline underline-offset-4"
+              className="self-start sm:self-auto text-sm font-semibold text-accent hover:text-accent-hover underline underline-offset-4 cursor-pointer"
             >
               Show All Categories
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CATEGORIES.map((category, index) => {
-            const isSelected = selectedCategory === category.id;
-            return (
-              <motion.article
-                key={category.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: index * 0.04 }}
-                className={`group rounded-[var(--radius-md)] bg-surface border transition-all overflow-hidden flex flex-col ${
-                  isSelected
-                    ? "border-accent ring-2 ring-accent/20"
-                    : "border-border hover:border-text-muted"
-                }`}
-              >
-                <div className="relative h-52 w-full bg-bg-secondary overflow-hidden">
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    fill
-                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                  <span className="absolute top-3 right-3 liquid-glass text-xs font-semibold text-text-primary px-3 py-1 rounded-full">
-                    {category.productCount} items
-                  </span>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-lg font-bold text-text-primary">
-                      {category.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-text-secondary">
-                      {category.itemsSummary}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleCategoryClick(category.id)}
-                    className="mt-5 w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    <span>Explore {category.name}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </motion.article>
-            );
-          })}
+        <div
+          className="relative overflow-hidden py-2"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+        >
+          <motion.div
+            ref={trackRef}
+            style={{ x }}
+            className="flex w-max gap-6 transform-gpu will-change-transform"
+          >
+            {loopItems.map((category, idx) => (
+              <CatCards
+                key={`${category.id}-${idx}`}
+                id={category.id}
+                title={category.name}
+                description={category.itemsSummary}
+                imageSrc={category.image}
+                badgeText={`${category.productCount} items`}
+                actionLabel={`Explore ${category.name}`}
+                isSelected={selectedCategory === category.id}
+                onAction={handleAction}
+              />
+            ))}
+          </motion.div>
         </div>
       </div>
     </section>

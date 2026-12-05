@@ -26,6 +26,7 @@ export default function HomePage() {
         <CategoriesSection
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          durationSeconds={60}
         />
         <FeaturedProductsSection
           selectedCategory={selectedCategory}
