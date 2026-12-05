@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { FEATURED_PRODUCTS, type ProductItem } from "../data/storeData";
 import ProductCard from "./home/product-card";
-
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 interface FeaturedProductsSectionProps {
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
@@ -59,17 +60,28 @@ export default function FeaturedProductsSection({
   return (
     <section
       id="featured"
-      className="py-16 px-4 sm:px-6 lg:px-8 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
+      className="py-16 px-4 md:px-14 bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 border-y border-border"
     >
-      <div className="max-w-5xl mx-auto">
-        <div className="mb-10">
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            Featured Goods
-          </h2>
-          <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
-            Tap any item to see its full details, including the total price, the
-            30% deposit, and the 70% balance you pay the delivery rider.
-          </p>
+      <div className="">
+        <div className="mb-10 hidden md:flex justify-between ">
+          <div className="">
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
+              Featured Goods
+            </h2>
+            <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
+              Tap any item to see its full details, including the total price,
+              the 30% deposit, and the 70% balance you pay the delivery rider.
+            </p>
+          </div>
+          <div className="mt-8 hidden md:flex justify-center ">
+            <Link
+              href="#"
+              className="inline-flex items-center underline text-accent text-sm font-semibold "
+            >
+              Explore all goods
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
         </div>
 
         <div
@@ -113,6 +125,15 @@ export default function FeaturedProductsSection({
             ))}
           </div>
         )}
+        <div className="mt-8 flex justify-center md:hidden">
+          <Link
+            href="#"
+            className="inline-flex items-center gap-2 py-3 px-6 rounded-full bg-accent hover:bg-accent-hover text-white text-sm font-semibold transition-colors"
+          >
+            <span>Explore all goods</span>
+            <ArrowUpRight className="size-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );
