@@ -45,7 +45,7 @@ export default function CtaBandSection() {
 
       <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col  lg:items-center justify-between gap-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-between gap-8">
         <div className="max-w-xl flex flex-col text-center">
           <h2 className="text-2xl md:text-5xl font-bold tracking-tight">
             Ready to place an order <br /> from our collection?
@@ -57,23 +57,14 @@ export default function CtaBandSection() {
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 shrink-0">
+        <div className="flex items-center justify-center gap-3.5 shrink-0">
           <a
             href="#featured"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent hover:bg-accent-hover text-white font-semibold text-sm sm:text-base transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3.5 rounded-full bg-accent hover:bg-accent-hover text-white font-semibold text-xs sm:text-base transition-colors"
           >
             <span>Explore our Goods</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </a>
-          {/* <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-whatsapp hover:opacity-95 text-white font-semibold text-sm sm:text-base transition-opacity"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>Ask on WhatsApp</span>
-          </a> */}
         </div>
       </div>
     </section>

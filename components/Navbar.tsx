@@ -1,70 +1,45 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
-const menuVariants = {
-  hidden: {
-    opacity: 0,
-    y: -10,
-    scale: 0.98,
-    transition: {
-      duration: 0.18,
-      ease: [0.22, 1, 0.36, 1] as const,
-      staggerChildren: 0.03,
-      staggerDirection: -1,
-    },
-  },
+const linkListVariants = {
   visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.24,
-      ease: [0.22, 1, 0.36, 1] as const,
-      staggerChildren: 0.05,
-      delayChildren: 0.04,
-    },
+    transition: { staggerChildren: 0.08, delayChildren: 0.15 },
+  },
+  hidden: {
+    transition: { staggerChildren: 0.04, staggerDirection: -1 },
   },
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: -6 },
+const linkItemVariants = {
+  hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 },
 };
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
 
   const navLinks = [
-    { label: "Categories", href: "#categories" },
-    { label: "Featured", href: "#featured" },
-    { label: "How Buying Works", href: "#how-it-works" },
+    { label: "Categories", mobileLabel: "Categories", href: "#categories" },
+    { label: "Featured", mobileLabel: "Featured", href: "#featured" },
+    {
+      label: "How Buying Works",
+      mobileLabel: "How to Buy",
+      href: "#how-it-works",
+    },
   ];
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-
-    if (menuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "";
     };
   }, [menuOpen]);
 
   return (
-    <header
-      ref={headerRef}
-      className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 lg:px-8"
-    >
+    <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary Navigation"
         className="max-w-6xl md:max-w-3xl mx-auto liquid-glass rounded-full px-5 py-3 md:py-2 flex items-center justify-between"
@@ -110,42 +85,70 @@ export default function Navbar() {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           className="md:hidden p-2 rounded-full text-text-primary hover:bg-bg-secondary transition-colors"
         >
-          {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <Menu className="w-5 h-5" />
         </button>
       </nav>
 
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial="hidden"
-            animate="visible"
-            exit="hidden"
-            variants={menuVariants}
-            className="md:hidden mt-2.5 max-w-6xl mx-auto liquid-glass rounded-3xl p-4 shadow-lg border border-border/60 origin-top"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "spring", stiffness: 300, damping: 32 }}
+            className="md:hidden fixed inset-0 z-50 w-screen h-screen bg-bg-primary flex flex-col overflow-hidden"
           >
-            <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <motion.div key={link.href} variants={itemVariants}>
-                  <a
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-3 rounded-2xl text-base font-medium text-text-primary hover:bg-bg-secondary hover:text-accent transition-colors"
+            <div className="flex justify-end px-6 pt-6">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+                className="p-2.5 rounded-full text-text-primary hover:bg-bg-secondary transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col items-center justify-center px-6 pb-12">
+              <motion.nav
+                aria-label="Mobile Navigation"
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                variants={linkListVariants}
+                className="flex flex-col items-center gap-9"
+              >
+                {navLinks.map((link) => (
+                  <motion.div
+                    key={link.href}
+                    variants={linkItemVariants}
+                    transition={{ duration: 0.3 }}
                   >
-                    {link.label}
+                    <a
+                      href={link.href}
+                      onClick={() => setMenuOpen(false)}
+                      className="text-3xl font-heading font-semibold text-text-primary hover:text-accent transition-colors duration-200"
+                    >
+                      {link.mobileLabel}
+                    </a>
+                  </motion.div>
+                ))}
+
+                <motion.div
+                  variants={linkItemVariants}
+                  transition={{ duration: 0.3 }}
+                  className="pt-2"
+                >
+                  <a
+                    href="#featured"
+                    onClick={() => setMenuOpen(false)}
+                    className="inline-flex items-center justify-center text-base font-semibold px-8 py-3.5 rounded-full bg-accent text-white hover:bg-accent-hover hover:-translate-y-1 transition-all duration-500"
+                  >
+                    Shop Now
                   </a>
                 </motion.div>
-              ))}
-
-              <motion.div variants={itemVariants} className="pt-2">
-                <a
-                  href="#featured"
-                  onClick={() => setMenuOpen(false)}
-                  className="w-full inline-flex items-center justify-center text-sm font-semibold px-5 py-3 rounded-full bg-accent text-white hover:bg-accent-hover transition-colors"
-                >
-                  Shop Now
-                </a>
-              </motion.div>
-            </nav>
+              </motion.nav>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
