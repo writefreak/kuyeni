@@ -202,6 +202,38 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     image:
       "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80",
   },
+  {
+    id: "sonicwave-wireless-headphones",
+    name: "SonicWave Wireless Headphones",
+    category: "Accessories",
+    categoryId: "accessories",
+    price: 28000,
+    summary:
+      "Over-ear wireless headphones with cushioned cups and clear sound for calls, commutes, and long listening sessions.",
+    highlights: [
+      "Bluetooth wireless connection",
+      "Built-in microphone",
+      "Foldable travel-friendly frame",
+    ],
+    image:
+      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "velocity-running-sneakers",
+    name: "Velocity Cushion Running Shoes",
+    category: "Kicks",
+    categoryId: "kicks",
+    price: 42000,
+    summary:
+      "Responsive running shoes with a padded collar and grippy sole for training and everyday wear.",
+    highlights: [
+      "Shock-absorbing midsole",
+      "Available in sizes 40 to 45",
+      "Breathable upper",
+    ],
+    image:
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+  },
 ];
 
 export function formatNaira(amount: number): string {

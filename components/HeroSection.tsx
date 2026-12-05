@@ -63,7 +63,7 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 44, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-2xl text-white"
+            className="md:max-w-2xl max-w-md text-white"
           >
             <motion.h1
               initial={{ opacity: 0, y: 36 }}
@@ -73,7 +73,7 @@ export default function HeroSection() {
                 delay: 0.08,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="text-3xl md:text-[58px] font-extrabold leading-[1.12] tracking-tight"
+              className="text-3xl md:text-[58px] md:max-w-full max-w-sm font-extrabold leading-[1.12] tracking-tight"
             >
               Premium Lifestyle Essentials for{" "}
               <br className="hidden md:block" /> Modern Living
