@@ -57,17 +57,17 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {STORE_INFO.name}. All rights reserved.
         </p>
-        <p>Built by TageLabs.</p>
+        <Link
+          href="https://tagelabs.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hover:text-accent transition-colors text-xs text-text-muted"
+        >
+          {" "}
+          <p>Built by TageLabs.</p>
+        </Link>
       </div>
-      <Link
-        href="https://tagelabs.vercel.app"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hover:text-accent transition-colors text-xs text-text-muted"
-      >
-        {" "}
-        <p>Built by TageLabs.</p>
-      </Link>
+      <div></div>
     </footer>
   );
 }
