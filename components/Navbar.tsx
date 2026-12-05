@@ -98,7 +98,20 @@ export default function Navbar() {
             transition={{ type: "spring", stiffness: 300, damping: 32 }}
             className="md:hidden fixed inset-0 z-50 w-screen h-screen bg-bg-primary flex flex-col overflow-hidden"
           >
-            <div className="flex justify-end px-6 pt-6">
+            <div className="flex items-center justify-between px-6 pt-6">
+              <a
+                href="/"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
+              >
+                <div className="h-10 w-auto">
+                  <img
+                    src="/kuyeni.png"
+                    alt="Kuyeni Logo"
+                    className="h-full w-auto object-contain"
+                  />
+                </div>
+              </a>
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
