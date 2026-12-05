@@ -39,7 +39,10 @@ export default function HowItWorksSection() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="how-it-works" className="py-24 md:py-28 px-4 md:px-14">
+    <section
+      id="how-it-works"
+      className="py-24 md:py-28 md:pb-32 px-4 md:px-14"
+    >
       <div className="max-w-6xl mx-auto">
         <div className="max-w-2xl mb-12">
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
@@ -78,7 +81,7 @@ export default function HowItWorksSection() {
                   className="group flex-1 drop-shadow-[0_2px_2px_rgba(0,0,0,0.04)]"
                 >
                   <div className="relative h-full transition-transform duration-300 group-hover:-translate-y-1">
-                    <div className="notch-card flex h-full min-h-56 flex-col justify-end rounded-3xl bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 p-6 pt-16">
+                    <div className="notch-card flex h-full min-h-56 flex-col justify-start rounded-3xl bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 p-6 pt-16">
                       <h3 className="mb-2 text-sm md:text-base font-bold tracking-tight text-balance text-text-primary">
                         {step.title}
                       </h3>
