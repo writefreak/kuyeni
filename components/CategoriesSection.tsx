@@ -48,27 +48,18 @@ export default function CategoriesSection({
   };
 
   return (
-    <section id="categories" className="py-16 md:py-28 px-4 md:px-12 ">
+    <section id="categories" className="py-24 md:py-28 px-4 md:px-12 ">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className=" ">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
               Explore by Category
             </h2>
-            <p className="mt-2 text-text-secondary text-base max-w-xl">
+            <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
               Select a department to filter available products or explore our
               full catalog across nine everyday collections.
             </p>
           </div>
-          {selectedCategory !== "all" && (
-            <button
-              type="button"
-              onClick={() => onSelectCategory("all")}
-              className="self-start sm:self-auto text-sm font-semibold text-accent hover:text-accent-hover underline underline-offset-4 cursor-pointer"
-            >
-              Show All Categories
-            </button>
-          )}
         </div>
 
         <div
@@ -81,7 +72,7 @@ export default function CategoriesSection({
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex w-max gap-6 transform-gpu will-change-transform"
+            className="flex w-max gap-3 md:gap-6 transform-gpu will-change-transform"
           >
             {loopItems.map((category, idx) => (
               <CatCards
