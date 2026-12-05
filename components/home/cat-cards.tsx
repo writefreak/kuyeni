@@ -30,10 +30,8 @@ export default function CatCards({
     <article
       onClick={() => onAction?.(id)}
       // className={`group relative w-72 sm:w-80 aspect-[16/10] shrink-0 rounded-2xl liquid-glass border transition-colors overflow-hidden cursor-pointer ${
-      className={`group relative w-52 sm:w-80 aspect-[3/4] sm:aspect-[16/10] shrink-0 rounded-2xl liquid-glass border transition-colors overflow-hidden cursor-pointer ${
-        isSelected
-          ? "border-accent ring-2 ring-accent/20"
-          : "border-border hover:border-text-muted"
+      className={`group relative w-52 sm:w-80 aspect-[3/4] sm:aspect-[16/10] shrink-0 rounded-2xl transition-colors overflow-hidden cursor-pointer ${
+        isSelected ? "" : ""
       } ${className}`}
     >
       <Image

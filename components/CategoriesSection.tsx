@@ -48,7 +48,10 @@ export default function CategoriesSection({
   };
 
   return (
-    <section id="categories" className="py-24 md:py-28 px-4 md:px-12 ">
+    <section
+      id="categories"
+      className="py-24 bg-bg-primary md:py-28 px-4 md:px-12 "
+    >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div className=" ">
