@@ -250,7 +250,7 @@ export default function ProductsCatalogClient({
                   href={`/products/${product.id}`}
                   className="group flex h-full items-start gap-3.5 rounded-2xl border border-border bg-surface p-3.5 hover:border-accent transition-colors"
                 >
-                  <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
+                  <div className="relative h-32 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
                     <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
                       {product.category}
                     </span>
