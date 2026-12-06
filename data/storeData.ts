@@ -317,7 +317,109 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
 ];
 
 // Dedicated catalog array: start with FEATURED_PRODUCTS and append extra catalog items here
-export const PRODUCTS: ProductItem[] = [...FEATURED_PRODUCTS];
+export const PRODUCTS: ProductItem[] = [
+  ...FEATURED_PRODUCTS,
+  {
+    id: "voltpack-20k-powerbank",
+    name: "VoltPack 20,000mAh Fast Power Bank",
+    category: "Smart Tech",
+    categoryId: "smart-tech",
+    price: 32000,
+    summary:
+      "High-capacity portable charger with USB-C fast charging for phones, tablets, and wireless earbuds.",
+    description:
+      "Built for long workdays and travel when wall power is unreliable. Delivers fast top-ups across multiple devices with built-in surge protection.",
+    highlights: [
+      "20,000mAh high-density cell capacity",
+      "Dual USB-A plus USB-C output ports",
+      "LED battery level indicator",
+    ],
+    specs: [
+      { label: "Capacity", value: "20,000mAh" },
+      { label: "Charging", value: "USB-C Fast Charge" },
+    ],
+    optionsLabel: "Color",
+    options: ["Matte Black", "Midnight Blue"],
+    inStock: true,
+    image:
+      "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "nomad-rolltop-weekender",
+    name: "Nomad Water-Resistant Travel Backpack",
+    category: "Travel Essentials",
+    categoryId: "travel-essentials",
+    price: 36000,
+    summary:
+      "Structured everyday and weekend pack with a padded laptop sleeve and weather-treated outer fabric.",
+    description:
+      "Keeps daily tech, chargers, and travel clothes organized without bulky compartments. Padded shoulder straps reduce strain during longer commutes.",
+    highlights: [
+      "Fits up to 15.6-inch laptop",
+      "Water-repellent woven exterior",
+      "Hidden rear valuables pocket",
+    ],
+    specs: [
+      { label: "Laptop Fit", value: "Up to 15.6 in" },
+      { label: "Material", value: "Water-Repellent Nylon" },
+    ],
+    optionsLabel: "Color",
+    options: ["Charcoal", "Olive"],
+    inStock: true,
+    image:
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "atelier-heavy-cotton-tee",
+    name: "Atelier Heavyweight Cotton Tee",
+    category: "Apparel",
+    categoryId: "apparel",
+    price: 18000,
+    summary:
+      "Structured everyday crewneck tee cut from breathable heavyweight cotton for clean drape and durability.",
+    description:
+      "Holds its collar shape and clean silhouette wash after wash, pairing easily with joggers, chinos, or layered overshirts.",
+    highlights: [
+      "Breathable combed cotton fabric",
+      "Reinforced ribbed collar",
+      "Relaxed everyday fit",
+    ],
+    specs: [
+      { label: "Fabric", value: "Heavyweight Cotton" },
+      { label: "Fit", value: "Relaxed Crewneck" },
+    ],
+    optionsLabel: "Size",
+    options: ["S", "M", "L", "XL"],
+    inStock: true,
+    image:
+      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "lumina-ambient-desk-lamp",
+    name: "Lumina Warm LED Desk & Bedside Lamp",
+    category: "Luxe Home & Living",
+    categoryId: "luxe-home-living",
+    price: 26000,
+    summary:
+      "Minimalist table lamp with dimmable warm and neutral light modes for workspaces and night tables.",
+    description:
+      "Soft, glare-controlled lighting suited for evening reading, desk work, or calming bedroom lighting with touch brightness control.",
+    highlights: [
+      "Touch dimmer with multiple brightness levels",
+      "Warm and neutral light tones",
+      "Compact weighted base",
+    ],
+    specs: [
+      { label: "Control", value: "Touch Dimmer" },
+      { label: "Power", value: "USB Powered" },
+    ],
+    optionsLabel: "Finish",
+    options: ["Warm White", "Matte Black"],
+    inStock: true,
+    image:
+      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80",
+  },
+];
 
 export function getProductById(id: string): ProductItem | undefined {
   return PRODUCTS.find((item) => item.id === id);
