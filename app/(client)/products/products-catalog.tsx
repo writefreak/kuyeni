@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LayoutGrid, List, Search, X, ArrowUpRight } from "lucide-react";
+import { LayoutGrid, List, Search, X } from "lucide-react";
 import {
   CategoryItem,
   formatNaira,
@@ -248,9 +248,14 @@ export default function ProductsCatalogClient({
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="group flex h-full items-start gap-3.5 rounded-2xl border border-border bg-surface p-3.5 hover:border-accent transition-colors"
+                  className="group relative flex h-full items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-surface p-3.5 transition-colors"
                 >
-                  <div className="relative h-32 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-linear-to-br from-accent/8 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  />
+
+                  <div className="relative z-10 h-32 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
                     <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
                       {product.category}
                     </span>
@@ -261,7 +266,7 @@ export default function ProductsCatalogClient({
                     />
                   </div>
 
-                  <div className="min-w-0 flex-1 flex flex-col justify-between h-full">
+                  <div className="relative z-10 min-w-0 flex-1 flex flex-col justify-between h-full">
                     <div>
                       <h2 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
                         {product.name}
