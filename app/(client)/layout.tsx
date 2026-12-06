@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
+import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
     title: "KUYENI.COM | Everyday Essentials Delivered to Your Door",
     description:
       "Browse curated categories across tech, home, auto, wellness, and lifestyle. Order in seconds with 30% commitment deposit.",
-    url: "https://kuyeni.com",
+    url: "https://kuyeni.vercel.app",
     siteName: "KUYENI",
     type: "website",
   },
@@ -36,8 +38,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${plusJakarta.variable} ${inter.variable}`}
+      suppressHydrationWarning
+    >
+      <body>
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
