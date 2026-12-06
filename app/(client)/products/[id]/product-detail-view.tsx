@@ -14,6 +14,8 @@ import {
   PackageSearch,
   Rocket,
   SquarePen,
+  RectangleHorizontal,
+  SquarePlay,
 } from "lucide-react";
 import {
   formatNaira,
@@ -149,11 +151,11 @@ export default function ProductDetailView({
       <div className="max-w-6xl mx-auto">
         <div className="mb-6 flex items-center justify-between gap-4 text-xs sm:text-sm text-text-secondary">
           <Link
-            href="/#featured"
-            className="inline-flex items-center gap-2 font-medium hover:text-accent transition-colors"
+            href="/products"
+            className="inline-flex items-center pt-4 gap-2 font-medium hover:text-accent transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Goods</span>
+            <span>Back to products</span>
           </Link>
         </div>
 
@@ -350,9 +352,10 @@ export default function ProductDetailView({
               </a>
               <Link
                 href="/#how-it-works"
-                className="inline-flex items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors"
+                className="inline-flex gap-1 items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors"
               >
-                How to Buy
+                See Video Demo
+                <SquarePlay className="w-4 h-4" />
               </Link>
             </div>
           </div>
