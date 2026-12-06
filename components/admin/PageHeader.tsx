@@ -12,7 +12,7 @@ export default function PageHeader({
   action,
 }: PageHeaderProps) {
   return (
-    <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-border">
+    <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
       <div className="space-y-1">
         <h1 className="text-xl md:text-2xl font-bold tracking-tight text-text-primary">
           {title}

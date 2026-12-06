@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShoppingBag, CalendarCheck, Banknote, Wallet } from "lucide-react";
 import { formatNaira } from "../../../data/storeData";
 import StatCard from "../../../components/admin/StatCard";
 import AdminShell from "../../../components/admin/AdminShell";
@@ -17,6 +18,53 @@ export default function AdminDashboardPage() {
     INITIAL_ADMIN_CATEGORIES,
   );
 
+  const statCards = [
+    {
+      label: "Total orders",
+      value: String(summary.totalOrders),
+      supportingText: "All recorded customer orders",
+      icon: <ShoppingBag className="w-5 h-5 stroke-[1.75]" />,
+      trend: {
+        percentage: "4.2%",
+        direction: "up" as const,
+        sentiment: "positive" as const,
+      },
+    },
+    {
+      label: "Orders today",
+      value: String(summary.ordersToday),
+      supportingText: "Placed on the current day",
+      icon: <CalendarCheck className="w-5 h-5 stroke-[1.75]" />,
+      trend: {
+        percentage: "1.8%",
+        direction: "up" as const,
+        sentiment: "positive" as const,
+      },
+    },
+    {
+      label: "Total order value",
+      value: formatNaira(summary.totalOrderValue),
+      supportingText: "Combined gross order value",
+      icon: <Banknote className="w-5 h-5 stroke-[1.75]" />,
+      trend: {
+        percentage: "6.5%",
+        direction: "up" as const,
+        sentiment: "positive" as const,
+      },
+    },
+    {
+      label: "Deposits collected",
+      value: formatNaira(summary.depositsCollected),
+      supportingText: "Confirmed 30% order deposits",
+      icon: <Wallet className="w-5 h-5 stroke-[1.75]" />,
+      trend: {
+        percentage: "3.1%",
+        direction: "up" as const,
+        sentiment: "positive" as const,
+      },
+    },
+  ];
+
   return (
     <AdminShell>
       <PageHeader
@@ -26,29 +74,18 @@ export default function AdminDashboardPage() {
 
       <section
         aria-label="Key store metrics"
-        className="grid grid-cols-1 md:grid-cols-4 gap-2"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
-        <StatCard
-          label="Total orders"
-          value={String(summary.totalOrders)}
-          supportingText="All recorded customer orders"
-        />
-        <StatCard
-          label="Orders today"
-          value={String(summary.ordersToday)}
-          supportingText="Placed on the current day"
-        />
-
-        <StatCard
-          label="Total order value"
-          value={formatNaira(summary.totalOrderValue)}
-          supportingText="Combined gross order value"
-        />
-        <StatCard
-          label="Deposits collected"
-          value={formatNaira(summary.depositsCollected)}
-          supportingText="Confirmed 30% order deposits"
-        />
+        {statCards.map((stat) => (
+          <StatCard
+            key={stat.label}
+            label={stat.label}
+            value={stat.value}
+            supportingText={stat.supportingText}
+            icon={stat.icon}
+            trend={stat.trend}
+          />
+        ))}
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
