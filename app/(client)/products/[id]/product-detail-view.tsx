@@ -1,17 +1,19 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useSpring } from "framer-motion";
+import { motion, useSpring, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Check,
-  MessageCircle,
   Package,
-  Wrench,
   Info,
+  Wrench,
+  ShieldCheck,
+  PackageSearch,
+  Rocket,
+  SquarePen,
 } from "lucide-react";
 import {
   formatNaira,
@@ -32,6 +34,8 @@ export default function ProductDetailView({
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedOption, setSelectedOption] = useState(0);
   const [quantity, setQuantity] = useState(1);
+
+  const [activeStep, setActiveStep] = useState(0);
 
   const minQuantity = 1;
   const maxQuantity = 10;
@@ -82,6 +86,7 @@ export default function ProductDetailView({
           "Clean, power down, or store it in a dry spot after use so it stays in good working condition.",
         ];
 
+  const currentStep = Math.min(activeStep, usageSteps.length - 1);
   const boxItems =
     product.whatsInTheBox && product.whatsInTheBox.length > 0
       ? product.whatsInTheBox
@@ -116,6 +121,28 @@ export default function ProductDetailView({
     whatsappMessage,
   )}`;
 
+  const cardGlowClass =
+    "bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5";
+
+  const titlePriceOverview = (
+    <div className="space-y-4">
+      <div>
+        <h1 className="mt-1.5 text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
+          {product.name}
+        </h1>
+        <p className="mt-3 text-xl sm:text-2xl font-bold text-text-primary">
+          {formatNaira(unitPrice)}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs md:text-sm leading-relaxed text-text-secondary">
+          {product.description ?? product.summary}
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <main className="min-h-screen bg-bg-primary text-text-primary pt-24 pb-20 px-4 sm:px-6 lg:px-14">
       <div className="max-w-6xl mx-auto">
@@ -128,6 +155,9 @@ export default function ProductDetailView({
             <span>Back to Goods</span>
           </Link>
         </div>
+
+        {/* Mobile only: title, price, and overview directly below back button, above image */}
+        <div className="mb-6 lg:hidden">{titlePriceOverview}</div>
 
         {/* Top Grid: Image Slider + Ordering & Breakdown */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
@@ -224,20 +254,8 @@ export default function ProductDetailView({
 
           {/* Product Overview, Options, Pricing & Order Controls */}
           <div className="space-y-6">
-            <div>
-              <h1 className="mt-1.5 text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-                {product.name}
-              </h1>
-              <p className="mt-3 text-xl sm:text-2xl font-bold text-text-primary">
-                {formatNaira(unitPrice)}
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <p className="text-xs md:text-sm leading-relaxed text-text-secondary">
-                {product.description ?? product.summary}
-              </p>
-            </div>
+            {/* Desktop: title, price, and overview above quantity */}
+            <div className="hidden lg:block">{titlePriceOverview}</div>
 
             {/* Smooth Framer Motion Quantity Slider */}
             <div className="space-y-2.5">
@@ -261,13 +279,13 @@ export default function ProductDetailView({
 
               <div className="relative flex items-center h-7 select-none">
                 {/* Track + Framer Motion spring fill */}
-                <div className="w-full h-2 rounded-full bg-border overflow-hidden pointer-events-none">
+                <div className="w-full h-1 rounded-full bg-border overflow-hidden pointer-events-none">
                   <motion.div
                     style={{
                       scaleX: smoothProgress,
                       transformOrigin: "0% 50%",
                     }}
-                    className="h-full w-full bg-accent will-change-transform"
+                    className="h-full w-full bg-gray-400 via-10% will-change-transform"
                   />
                 </div>
 
@@ -294,7 +312,7 @@ export default function ProductDetailView({
                     damping: 36,
                     mass: 0.25,
                   }}
-                  className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-accent border-2 border-white shadow-md will-change-transform"
+                  className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-6 w-1.5 rounded-full bg-gray-700 border border-white shadow-md will-change-transform"
                 />
               </div>
             </div>
@@ -320,14 +338,13 @@ export default function ProductDetailView({
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="grid grid-cols-2 gap-2">
               <a
                 href={whatsappOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+                className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
-                {/* <MessageCircle className="w-4 h-4" /> */}
                 <span>Place an Order</span>
               </a>
               <Link
@@ -341,80 +358,126 @@ export default function ProductDetailView({
         </div>
 
         {/* Full Product Details, How to Use & Specifications */}
-        <section className="mt-14 pt-12 border-t border-border grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* How to Use */}
-          <div className="lg:col-span-2 rounded-3xl border border-border bg-surface p-6 sm:p-7 space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-accent">
-              <Wrench className="w-4 h-4" />
-              <span>How to Use</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
-              Getting the most out of {product.name}
-            </h2>
-            <ol className="space-y-3.5">
-              {usageSteps.map((step, index) => (
-                <li
-                  key={index}
-                  className="flex items-start gap-3 text-sm sm:text-base leading-relaxed text-text-secondary"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-bold text-accent mt-0.5">
-                    {index + 1}
-                  </span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          {/* Specifications & Care */}
-          <div className="space-y-6">
+        <section className="pt-12 space-y-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
             {product.specs && product.specs.length > 0 && (
-              <div className="rounded-3xl border border-border bg-surface p-6 space-y-4">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-primary">
-                  <Info className="w-4 h-4 text-accent" />
-                  <span>Specifications</span>
+              <div
+                className={`rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass}`}
+              >
+                <div className="flex items-center justify-end gap-2">
+                  <div className="flex h-12 w-12 md:h-14 md:w-14 bg-accent items-center justify-center rounded-full border border-border text-white">
+                    <PackageSearch className="h-6 w-6" />
+                  </div>
                 </div>
-                <dl className="divide-y divide-border text-sm">
-                  {product.specs.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
-                    >
-                      <dt className="text-text-secondary">{spec.label}</dt>
-                      <dd className="font-semibold text-text-primary text-right">
-                        {spec.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                <h2 className="mt-3 md:text-lg text-base font-bold tracking-tight text-text-primary">
+                  About The Product
+                </h2>
+
+                <p className="mt-4 text-xs md:text-sm leading-relaxed text-text-secondary">
+                  {product.description ?? product.summary}
+                </p>
               </div>
             )}
+            <div
+              className={`flex flex-col rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass} ${
+                product.specs && product.specs.length > 0 ? "" : "lg:col-span-2"
+              }`}
+            >
+              <div className="flex items-center justify-end gap-2">
+                <div className="flex h-12 w-12 md:h-14 md:w-14 bg-accent items-center justify-center rounded-full border border-border text-white">
+                  <Rocket className="h-6 w-6" />
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-4">
+                <h2 className="min-w-0 text-base md:text-lg font-bold tracking-tight text-text-primary">
+                  How to Use The Product
+                </h2>
+              </div>
 
-            <div className="rounded-3xl border border-border bg-surface p-6 space-y-3">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-text-primary">
-                Care &amp; Delivery Notes
+              <div className="grid flex-1 items-center">
+                {usageSteps.map((step, index) => (
+                  <motion.div
+                    key={index}
+                    initial={false}
+                    animate={{
+                      opacity: index === currentStep ? 1 : 0,
+                      y: index === currentStep ? 0 : 8,
+                    }}
+                    transition={{ duration: 0.18 }}
+                    aria-hidden={index !== currentStep}
+                    className={`col-start-1 row-start-1 ${
+                      index === currentStep
+                        ? ""
+                        : "pointer-events-none select-none"
+                    }`}
+                  >
+                    <p className="pt-1 text-xs md:text-sm leading-relaxed text-text-secondary">
+                      {step}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+              <div className="flex justify-end shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveStep(currentStep - 1)}
+                  disabled={currentStep === 0}
+                  aria-label="Previous step"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-text-primary transition-colors hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:text-text-primary cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveStep(currentStep + 1)}
+                  disabled={currentStep === usageSteps.length - 1}
+                  aria-label="Next step"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-accent transition-colors disabled:cursor-not-allowed border border-border disabled:opacity-40 cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+            <div
+              className={`rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass}`}
+            >
+              <div className="flex items-center justify-end gap-2">
+                <div className="flex h-12 w-12 md:h-14 md:w-14 bg-accent items-center justify-center rounded-full border border-border text-white">
+                  <Package className="h-6 w-6" />
+                </div>
+              </div>
+              <h2 className="mt-3 text-base md:text-lg font-bold tracking-tight text-text-primary">
+                What Comes With It
               </h2>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-text-secondary leading-relaxed">
-                {careItems.map((note) => (
-                  <li key={note} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                    <span>{note}</span>
+              <ul className="mt-4 space-y-2.5 text-xs md:text-sm text-text-secondary leading-relaxed">
+                {boxItems.map((entry) => (
+                  <li key={entry} className="flex items-start gap-2.5">
+                    <Check className="w-4 h-4 text-black shrink-0 mt-0.5" />
+                    <span>{entry}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Mobile What's in the Box */}
-            <div className="lg:hidden rounded-3xl border border-border bg-surface p-6 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-primary">
-                <Package className="w-4 h-4 text-accent" />
-                <span>What Comes With It</span>
+            <div
+              className={`rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass}`}
+            >
+              <div className="flex items-center justify-end gap-2">
+                <div className="flex h-12 w-12 md:h-14 md:w-14 bg-accent items-center justify-center rounded-full border border-border text-white">
+                  <SquarePen className="h-6 w-6" />
+                </div>
               </div>
-              <ul className="space-y-2 text-sm text-text-secondary">
-                {boxItems.map((entry) => (
-                  <li key={entry} className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
-                    <span>{entry}</span>
+              <h2 className="mt-3 text-base md:text-lg font-bold tracking-tight text-text-primary">
+                Care &amp; Delivery Notes
+              </h2>
+              <ul className="mt-4 space-y-2.5 text-xs md:text-sm text-text-secondary leading-relaxed">
+                {careItems.map((note) => (
+                  <li key={note} className="flex items-start gap-2.5">
+                    <Check className="w-4 h-4 text-black shrink-0 mt-0.5" />
+                    <span>{note}</span>
                   </li>
                 ))}
               </ul>
@@ -424,9 +487,9 @@ export default function ProductDetailView({
 
         {/* More Products Section using ProductCard */}
         {relatedProducts.length > 0 && (
-          <section className="mt-16 pt-12 border-t border-border">
+          <section className="mt-16 pt-12">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary mb-6">
-              More Goods
+              Explore More Goods You Might Like
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 sm:gap-5">
               {relatedProducts.map((item) => (

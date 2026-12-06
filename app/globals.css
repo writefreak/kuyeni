@@ -10,11 +10,25 @@
   --color-accent: #e05a1b;
   --color-accent-hover: #c54b12;
   --color-accent-soft: #fdf0e8;
+  --gradient-accent: linear-gradient(
+    135deg,
+    #e05a1b 0%,
+    #ea6a22 52%,
+    #c94711 100%
+  );
+  --gradient-accent-hover: linear-gradient(
+    135deg,
+    #cf4f15 0%,
+    #de5c19 52%,
+    #b53d0c 100%
+  );
+  --gradient-accent-soft: linear-gradient(135deg, #fdf0e8 0%, #fae4d5 100%);
   --color-border: #e5e3dc;
   --color-whatsapp: #1fa855;
   --glass-bg: rgba(255, 255, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.55);
-  --glass-shadow: 0 8px 32px rgba(20, 20, 19, 0.08);
+  /* --glass-shadow: 0 8px 32px rgba(20, 20, 19, 0.08); */
+  --glass-shadow: 0 4px 16px rgba(20, 20, 19, 0.04);
   --radius-sm: 0.625rem;
   --radius-md: 1rem;
   --radius-lg: 1.5rem;
@@ -35,6 +49,24 @@
   --color-whatsapp: var(--color-whatsapp);
   --font-heading: var(--font-plus-jakarta), sans-serif;
   --font-body: var(--font-inter), sans-serif;
+}
+
+@layer utilities {
+  .bg-accent {
+    background-image: var(--gradient-accent);
+  }
+
+  .bg-accent-hover {
+    background-image: var(--gradient-accent-hover);
+  }
+
+  .bg-accent-soft {
+    background-image: var(--gradient-accent-soft);
+  }
+
+  .hover\:bg-accent-hover:hover {
+    background-image: var(--gradient-accent-hover);
+  }
 }
 
 html {
