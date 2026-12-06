@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ShoppingBag, CalendarCheck, Banknote, Wallet } from "lucide-react";
+import {
+  ShoppingBag,
+  CalendarCheck,
+  Banknote,
+  Wallet,
+  PackageCheck,
+} from "lucide-react";
 import { formatNaira } from "../../../data/storeData";
 import StatCard from "../../../components/admin/StatCard";
 import AdminShell from "../../../components/admin/AdminShell";
@@ -23,7 +29,7 @@ export default function AdminDashboardPage() {
       label: "Total orders",
       value: String(summary.totalOrders),
       supportingText: "All recorded customer orders",
-      icon: <ShoppingBag className="w-5 h-5 stroke-[1.75]" />,
+      icon: <PackageCheck className="w-5 h-5 stroke-[1.75]" />,
       trend: {
         percentage: "4.2%",
         direction: "up" as const,
@@ -83,7 +89,6 @@ export default function AdminDashboardPage() {
             value={stat.value}
             supportingText={stat.supportingText}
             icon={stat.icon}
-            trend={stat.trend}
           />
         ))}
       </section>

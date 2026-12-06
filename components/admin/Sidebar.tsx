@@ -50,7 +50,7 @@ export default function Sidebar({
     <header
       className={
         isTraditional
-          ? "w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen bg-surface border-b lg:border-b-0 lg:border-r border-border py-3 px-4 sm:px-6 lg:p-5 flex flex-col justify-between"
+          ? "w-full lg:w-64 lg:sticky lg:top-0 lg:h-dvh bg-surface border-b lg:border-b-0 lg:border-r border-border py-3 px-4 sm:px-6 lg:p-5 flex flex-col justify-between"
           : "w-full py-3 px-4 sm:px-6 lg:px-8"
       }
     >
@@ -83,7 +83,7 @@ export default function Sidebar({
           className={
             isTraditional
               ? "flex flex-col gap-1"
-              : "flex flex-wrap lg:flex-nowrap items-center gap-1 rounded-2xl lg:rounded-full bg-bg-secondary border border-border p-1"
+              : "flex flex-wrap lg:flex-nowrap items-center gap-1 rounded-2xl lg:rounded-full bg-neutral-100 p-1"
           }
         >
           {NAV_ITEMS.map((item) => {
@@ -95,7 +95,7 @@ export default function Sidebar({
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`relative flex items-center gap-2 px-4 py-2 text-sm transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary ${
+                className={`relative flex items-center gap-2 px-4 py-2 text-sm transition-colors whitespace-nowrap  focus-visible:outline-text-primary ${
                   isTraditional
                     ? "rounded-2xl px-3.5 py-3 gap-3"
                     : "rounded-xl lg:rounded-full"
@@ -114,11 +114,11 @@ export default function Sidebar({
                     className={
                       isTraditional
                         ? "absolute inset-0 rounded-2xl bg-accent-soft border border-accent/25"
-                        : "absolute inset-0 rounded-xl lg:rounded-full bg-text-primary"
+                        : "absolute inset-0 rounded-xl lg:rounded-full bg-accent hover:text-white"
                     }
                   />
                 ) : null}
-                <Icon
+                {/* <Icon
                   className={`relative z-10 h-4 w-4 shrink-0 ${
                     active
                       ? isTraditional
@@ -126,7 +126,7 @@ export default function Sidebar({
                         : "text-white"
                       : "text-text-muted"
                   }`}
-                />
+                /> */}
                 <span className="relative z-10">{item.label}</span>
               </Link>
             );
@@ -140,26 +140,25 @@ export default function Sidebar({
               : "flex items-center justify-end gap-2 shrink-0"
           }
         >
-          {onToggleLayout ? (
-            <button
-              type="button"
-              onClick={onToggleLayout}
-              aria-pressed={isTraditional}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-bg-secondary hover:bg-bg-primary border border-border px-3.5 py-2 text-xs font-medium text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-            >
-              <PanelLeft className="h-3.5 w-3.5 shrink-0 text-text-muted" />
-              <span>{isTraditional ? "Pill bar" : "Sidebar"}</span>
-            </button>
-          ) : null}
-
           <Link
             href="/admin/login"
             onClick={onNavigate}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-bg-secondary hover:bg-bg-primary border border-border px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-100 hover:bg-accent px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
             <LogOut className="h-4 w-4 shrink-0 text-text-muted" />
             <span>Log out</span>
           </Link>
+          {/* {onToggleLayout ? (
+            <button
+              type="button"
+              onClick={onToggleLayout}
+              aria-pressed={isTraditional}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-100 hover:bg-accent h-9 w-9 text-sm font-medium text-text-secondary hover:text-white transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            > */}
+          {/* <PanelLeft className="h-3.5 w-3.5 shrink-0 text-text-muted" /> */}
+          {/* <span>{isTraditional ? "Pill bar" : "Sidebar"}</span> */}
+          {/* </button>
+          ) : null} */}
         </div>
       </div>
     </header>
