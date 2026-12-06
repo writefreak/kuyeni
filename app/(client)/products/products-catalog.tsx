@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { LayoutGrid, List, Search, X } from "lucide-react";
@@ -12,6 +12,60 @@ import {
 import ProductCard from "../../../components/home/product-card";
 
 type ViewMode = "cards" | "list";
+
+interface ViewToggleProps {
+  viewMode: ViewMode;
+  onChange: (mode: ViewMode) => void;
+  className: string;
+}
+
+const viewOptions = [
+  { mode: "cards", label: "Cards", Icon: LayoutGrid },
+  { mode: "list", label: "List", Icon: List },
+] as const;
+
+function ViewToggle({ viewMode, onChange, className }: ViewToggleProps) {
+  const indicatorId = useId();
+
+  return (
+    <div
+      role="group"
+      aria-label="Toggle product view"
+      className={`shrink-0 items-center rounded-full border border-border bg-surface p-1 ${className}`}
+    >
+      {viewOptions.map(({ mode, label, Icon }) => {
+        const active = viewMode === mode;
+
+        return (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => onChange(mode)}
+            aria-pressed={active}
+            aria-label={label}
+            className={`relative inline-flex items-center rounded-full px-3 py-2.5 sm:px-3.5 sm:py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              active
+                ? "text-white"
+                : "text-text-secondary hover:text-text-primary"
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId={indicatorId}
+                className="absolute inset-0 rounded-full bg-accent"
+                transition={{ type: "spring", stiffness: 500, damping: 36 }}
+              />
+            )}
+            <span className="relative z-10 inline-flex items-center gap-1.5">
+              <Icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{label}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 interface ProductsCatalogClientProps {
   products: ProductItem[];
@@ -67,38 +121,11 @@ export default function ProductsCatalogClient({
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Toggle product view"
-          className="inline-flex self-start sm:self-auto items-center rounded-full border border-border bg-surface p-1"
-        >
-          <button
-            type="button"
-            onClick={() => setViewMode("cards")}
-            aria-pressed={viewMode === "cards"}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-              viewMode === "cards"
-                ? "bg-accent text-white"
-                : "text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <LayoutGrid className="w-4 h-4" />
-            <span>Cards</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("list")}
-            aria-pressed={viewMode === "list"}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-              viewMode === "list"
-                ? "bg-accent text-white"
-                : "text-text-secondary hover:text-text-primary"
-            }`}
-          >
-            <List className="w-4 h-4" />
-            <span>List</span>
-          </button>
-        </div>
+        <ViewToggle
+          viewMode={viewMode}
+          onChange={setViewMode}
+          className="hidden sm:inline-flex"
+        />
       </motion.header>
 
       <motion.div
@@ -107,26 +134,34 @@ export default function ProductsCatalogClient({
         transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         className="mt-6 space-y-4"
       >
-        <div className="relative">
-          <Search className="w-4 h-4 text-text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search products by name..."
-            aria-label="Search products by name"
-            className="w-full rounded-full border border-neutral-300 bg-surface pl-11 pr-10 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors"
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <Search className="w-4 h-4 text-text-muted absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search products by name..."
+              aria-label="Search products by name"
+              className="w-full rounded-full border border-neutral-300 bg-surface pl-11 pr-10 py-3 text-sm text-text-primary placeholder:text-text-muted focus:outline-none focus:bg-orange-50 focus:border-accent transition-colors [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          <ViewToggle
+            viewMode={viewMode}
+            onChange={setViewMode}
+            className="inline-flex sm:hidden"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
         </div>
 
         <div
@@ -140,7 +175,7 @@ export default function ProductsCatalogClient({
             className={`shrink-0 rounded-full px-4 py-2 text-xs font-display sm:text-sm font-semibold border transition-colors cursor-pointer ${
               selectedCategory === "all"
                 ? "border-accent bg-accent text-white"
-                : "border-border bg-surface text-text-secondary hover:text-text-primary hover:border-accent"
+                : "border-neutral-700 bg-neutral-700 text-white hover:border-neutral-800 hover:bg-neutral-800"
             }`}
           >
             All
@@ -156,7 +191,7 @@ export default function ProductsCatalogClient({
                 className={`shrink-0 rounded-full px-4 py-2 font-display text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                   active
                     ? "border-accent bg-accent text-white"
-                    : "border-border bg-surface text-text-secondary hover:text-text-primary hover:border-accent"
+                    : "border-neutral-200 bg-white text-text-secondary hover:border-accent hover:bg-accent hover:text-white"
                 }`}
               >
                 {cat.name}
@@ -199,7 +234,7 @@ export default function ProductsCatalogClient({
                 transition: { staggerChildren: 0.05 },
               },
             }}
-            className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5"
+            className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
           >
             {filteredProducts.map((product) => (
               <motion.div
@@ -248,15 +283,15 @@ export default function ProductsCatalogClient({
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="group relative flex h-full items-start gap-3.5 overflow-hidden rounded-2xl border border-border bg-surface p-3.5 transition-colors"
+                  className="group relative flex h-full items-start gap-3.5 shadow-xs overflow-hidden rounded-4xl border border-border bg-surface p-3.5 transition-colors"
                 >
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-linear-to-br from-accent/8 via-transparent to-accent/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   />
 
-                  <div className="relative z-10 h-32 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
-                    <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  <div className="relative z-10 h-32 w-40 shrink-0 overflow-hidden rounded-2xl bg-bg-secondary">
+                    <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold text-sm text-white">
                       {product.category}
                     </span>
                     <img

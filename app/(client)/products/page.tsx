@@ -5,9 +5,9 @@ import ProductsCatalogClient from "./products-catalog";
 
 export default function ProductsCatalogPage() {
   return (
-    <main className="min-h-screen bg-bg-primary text-text-primary pt-24 pb-20 px-4 sm:px-6 lg:px-14">
+    <main className="min-h-screen bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5 text-text-primary pt-28 pb-20 px-4 sm:px-6 lg:px-14">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6 flex items-center justify-between gap-4 text-xs sm:text-sm text-text-secondary">
+        <div className="mb-6 flex pt-5 items-center justify-between gap-4 text-xs sm:text-sm text-text-secondary">
           <Link
             href="/"
             className="inline-flex items-center gap-2 font-medium hover:text-accent transition-colors"

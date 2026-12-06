@@ -153,7 +153,7 @@ export default function Navbar() {
                   className="pt-2"
                 >
                   <a
-                    href="#featured"
+                    href="/products"
                     onClick={() => setMenuOpen(false)}
                     className="inline-flex items-center justify-center text-base font-semibold px-8 py-3.5 rounded-full bg-accent text-white hover:bg-accent-hover hover:-translate-y-1 transition-all duration-500"
                   >

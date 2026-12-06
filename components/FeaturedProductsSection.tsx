@@ -105,7 +105,7 @@ export default function FeaturedProductsSection({
 
         <div className="mt-8 md:hidden flex justify-center ">
           <Link
-            href="#"
+            href="/products"
             className="inline-flex items-center underline text-accent text-sm font-semibold "
           >
             Explore all goods
