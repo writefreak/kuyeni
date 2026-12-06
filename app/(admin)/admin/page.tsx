@@ -1,11 +1,37 @@
+"use client";
+
 import Link from "next/link";
 import {
-  ShoppingBag,
   CalendarCheck,
-  Banknote,
   Wallet,
   PackageCheck,
+  HandCoins,
+  TrendingUp,
 } from "lucide-react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  Sector,
+  XAxis,
+} from "recharts";
+import type { PieSectorShapeProps } from "recharts/types/polar/Pie";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import { formatNaira } from "../../../data/storeData";
 import StatCard from "../../../components/admin/StatCard";
 import AdminShell from "../../../components/admin/AdminShell";
@@ -16,12 +42,59 @@ import {
   MOCK_ORDERS,
   INITIAL_ADMIN_CATEGORIES,
 } from "../../../data/adminMockData";
+import { TopProductsChart } from "../../../components/admin/top-products-chart";
+
+const CHART_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+];
+
+const ACTIVE_INDEX = 0;
+
+const ordersPerCategoryChartConfig = {
+  orderCount: {
+    label: "Orders",
+    color: "var(--chart-1)",
+  },
+} satisfies ChartConfig;
 
 export default function AdminDashboardPage() {
   const summary = buildDashboardSummary(
     MOCK_ORDERS,
     INITIAL_ADMIN_PRODUCTS,
     INITIAL_ADMIN_CATEGORIES,
+  );
+
+  const topProductsRaw = Array.isArray(summary?.topProducts)
+    ? summary.topProducts
+    : [];
+
+  const ordersPerCategoryRaw = Array.isArray(summary?.ordersPerCategory)
+    ? summary.ordersPerCategory
+    : [];
+
+  const topProductsChartData = topProductsRaw.map((item, idx) => ({
+    ...item,
+    productKey: item.productId || `product-${idx}`,
+    fill: CHART_COLORS[idx % CHART_COLORS.length],
+  }));
+
+  const topProductsChartConfig = topProductsChartData.reduce<ChartConfig>(
+    (acc, item) => {
+      acc[item.productKey] = {
+        label: item.productName,
+        color: item.fill,
+      };
+      return acc;
+    },
+    {
+      orderCount: {
+        label: "Orders",
+      },
+    },
   );
 
   const statCards = [
@@ -51,7 +124,7 @@ export default function AdminDashboardPage() {
       label: "Total order value",
       value: formatNaira(summary.totalOrderValue),
       supportingText: "Combined gross order value",
-      icon: <Banknote className="w-5 h-5 stroke-[1.75]" />,
+      icon: <HandCoins className="w-5 h-5 stroke-[1.75]" />,
       trend: {
         percentage: "6.5%",
         direction: "up" as const,
@@ -77,7 +150,6 @@ export default function AdminDashboardPage() {
         title="Store dashboard"
         description="View your recent activity here"
       />
-
       <section
         aria-label="Key store metrics"
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
@@ -92,83 +164,11 @@ export default function AdminDashboardPage() {
           />
         ))}
       </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-3xl bg-surface border border-border p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-text-primary">
-              Top products by orders
-            </h2>
-            <span className="text-xs font-medium text-text-muted">
-              Ranked by order count
-            </span>
-          </div>
-
-          {summary.topProducts.length === 0 ? (
-            <p className="text-sm text-text-secondary">
-              No product orders have been recorded yet.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {summary.topProducts.map((item) => (
-                <li
-                  key={item.productId}
-                  className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-text-primary truncate">
-                      {item.productName}
-                    </p>
-                    <p className="text-xs text-text-secondary">
-                      {item.categoryName} · {item.unitsSold} units sold
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-text-primary">
-                      {item.orderCount}{" "}
-                      {item.orderCount === 1 ? "order" : "orders"}
-                    </p>
-                    <p className="text-xs text-text-muted">
-                      {formatNaira(item.totalRevenue)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="rounded-3xl bg-surface border border-border p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-text-primary">
-              Orders per category
-            </h2>
-            <span className="text-xs font-medium text-text-muted">
-              Share of total orders
-            </span>
-          </div>
-
-          <div className="space-y-3.5">
-            {summary.ordersPerCategory.map((category) => (
-              <div key={category.categoryId} className="space-y-1.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-text-primary">
-                    {category.categoryName}
-                  </span>
-                  <span className="text-xs font-semibold text-text-secondary">
-                    {category.orderCount} ({category.sharePercent}%)
-                  </span>
-                </div>
-                <div className="h-2.5 w-full rounded-full bg-bg-secondary border border-border overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-accent transition-all duration-300"
-                    style={{ width: `${category.sharePercent}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      <div className="grid grid-cols-1 gap-6">
+        <TopProductsChart
+          products={INITIAL_ADMIN_PRODUCTS}
+          categories={INITIAL_ADMIN_CATEGORIES}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

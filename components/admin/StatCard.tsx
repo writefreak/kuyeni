@@ -18,7 +18,7 @@ export default function StatCard({
     <div className="rounded-3xl bg-linear-to-bl from-accent/8 via-transparent to-accent/5 border border-border p-4 flex flex-col justify-between gap-4">
       <div className="flex justify-end">
         {icon && (
-          <div className="h-11 w-11 shrink-0 rounded-full border border-accent-hover bg-accent/10 flex items-center justify-center text-accent">
+          <div className="md:h-11 md:w-11 h-9 w-9 shrink-0 rounded-full border border-accent-hover bg-accent/10 flex items-center justify-center text-accent">
             {icon}
           </div>
         )}
@@ -27,8 +27,8 @@ export default function StatCard({
 
       <div className="flex items-start justify-between gap-">
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-neutral-500">{label}</span>
-          <span className="text-2xl md:text-[26px] font-bold tracking-tight text-neutral-900 font-heading leading-tight">
+          <span className="text-xs md:text-sm  text-neutral-500">{label}</span>
+          <span className="text-[20px] md:text-[26px] font-bold tracking-tight text-neutral-900 font-heading leading-tight">
             {value}
           </span>
         </div>
