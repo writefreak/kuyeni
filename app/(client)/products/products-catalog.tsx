@@ -231,7 +231,7 @@ export default function ProductsCatalogClient({
                 transition: { staggerChildren: 0.04 },
               },
             }}
-            className="space-y-3"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
           >
             {filteredProducts.map((product) => (
               <motion.div
@@ -244,12 +244,13 @@ export default function ProductsCatalogClient({
                     transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
                   },
                 }}
+                className="h-full"
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="group flex items-center gap-3.5 sm:gap-5 rounded-2xl border border-border bg-surface p-3 sm:p-4 hover:border-accent transition-colors"
+                  className="group flex h-full items-start gap-3.5 rounded-2xl border border-border bg-surface p-3.5 hover:border-accent transition-colors"
                 >
-                  <div className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
+                  <div className="h-40 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
                     <img
                       src={product.image}
                       alt={product.name}
@@ -257,37 +258,28 @@ export default function ProductsCatalogClient({
                     />
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                        {product.category}
-                      </span>
-                      {product.badge && (
-                        <span className="rounded-full border border-border bg-bg-primary px-2.5 py-0.5 text-[11px] font-medium text-text-secondary">
-                          {product.badge}
+                  <div className="min-w-0 flex-1 flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
+                          {product.category}
                         </span>
-                      )}
+                      </div>
+
+                      <h2 className="mt-1 text-sm sm:text-base font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
+                        {product.name}
+                      </h2>
+
+                      <p className="mt-1 text-xs text-text-secondary line-clamp-2">
+                        {product.summary}
+                      </p>
                     </div>
 
-                    <h2 className="mt-1 text-sm sm:text-lg font-bold text-text-primary group-hover:text-accent transition-colors truncate">
-                      {product.name}
-                    </h2>
-
-                    <p className="mt-1 text-xs sm:text-sm text-text-secondary line-clamp-2">
-                      {product.summary}
-                    </p>
-                  </div>
-
-                  <div className="shrink-0 flex flex-col items-end justify-between gap-2 pl-2">
-                    <span className="text-sm sm:text-lg font-extrabold text-text-primary">
-                      {formatNaira(product.price)}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-bg-primary text-text-primary group-hover:border-accent group-hover:text-accent transition-colors"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
+                    <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between gap-2">
+                      <span className="text-sm sm:text-base font-extrabold text-text-primary">
+                        {formatNaira(product.price)}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               </motion.div>
