@@ -21,6 +21,7 @@ import {
   STORE_INFO,
 } from "../../../../data/storeData";
 import ProductCard from "../../../../components/home/product-card";
+import RelatedProductsCarousel from "../../../../components/products/related-products";
 
 interface ProductDetailViewProps {
   product: ProductItem;
@@ -271,7 +272,7 @@ export default function ProductDetailView({
                   initial={{ scale: 0.92, opacity: 0.7 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.12 }}
-                  className="text-sm font-bold text-accent tabular-nums"
+                  className="text-sm font-bold text-black tabular-nums"
                 >
                   {quantity} {quantity === 1 ? "unit" : "units"}
                 </motion.span>
@@ -320,19 +321,19 @@ export default function ProductDetailView({
             <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between text-text-secondary">
                 <span className="text-sm">Item Subtotal ({quantity})</span>
-                <span className="font-semibold text-text-primary">
+                <span className="font-semibold text-shadow-neutral-400">
                   {formatNaira(totalPrice)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-text-secondary">
                 <span className="text-sm">30% Commitment Fee (Order Slot)</span>
-                <span className="font-semibold text-accent">
+                <span className="font-semibold text-text-primary">
                   {formatNaira(depositAmount)}
                 </span>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-border text-text-secondary">
                 <span className="text-sm">70% Balance on Delivery</span>
-                <span className="font-semibold text-text-primary">
+                <span className="font-semibold text-accent">
                   {formatNaira(balanceAmount)}
                 </span>
               </div>
@@ -489,13 +490,9 @@ export default function ProductDetailView({
         {relatedProducts.length > 0 && (
           <section className="mt-16 pt-12">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary mb-6">
-              Explore More Goods You Might Like
+              Other Items You Might Like
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 sm:gap-5">
-              {relatedProducts.map((item) => (
-                <ProductCard key={item.id} product={item} />
-              ))}
-            </div>
+            <RelatedProductsCarousel products={relatedProducts} />
           </section>
         )}
       </div>
