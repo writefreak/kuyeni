@@ -66,7 +66,7 @@ export default function FeaturedProductsSection({
         <div className="mb-10 flex justify-between ">
           <div className="">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-              Featured Goods
+              Latest Arrivals
             </h2>
             <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
               Tap any item to see its full details, including the total price,

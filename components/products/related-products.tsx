@@ -77,15 +77,22 @@ export default function RelatedProductsCarousel({
     return () => animRef.current?.stop();
   }, []);
 
+  // const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+  //   if (count <= 1) return;
+  //   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  //   if (delta === 0) return;
+  //   e.preventDefault();
+  //   animRef.current?.stop();
+  //   moveTo(x.get() - delta);
+  // };
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (count <= 1) return;
-    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (delta === 0) return;
+    // Only hijack intentional horizontal scrolling; let vertical page scroll pass through
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX === 0) return;
     e.preventDefault();
     animRef.current?.stop();
-    moveTo(x.get() - delta);
+    moveTo(x.get() - e.deltaX);
   };
-
   const goTo = (dotIndex: number) => {
     if (!trackRef.current || count <= 1) return;
     const halfWidth = trackRef.current.scrollWidth / 2;

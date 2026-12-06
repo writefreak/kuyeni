@@ -24,9 +24,9 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       <span className="relative z-10 h-full p-2.5 flex flex-col justify-between text-white">
         <span className="flex items-center justify-between gap-2">
-          {product.badge ? (
+          {product.category ? (
             <span className="liquid-glass text-[11px] font-semibold text-text-primary px-2.5 py-1 rounded-full">
-              {product.badge}
+              {product.category}
             </span>
           ) : (
             <span />
