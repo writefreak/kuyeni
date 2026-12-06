@@ -6,6 +6,11 @@ export interface CategoryItem {
   image: string;
 }
 
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
 export interface ProductItem {
   id: string;
   name: string;
@@ -13,11 +18,19 @@ export interface ProductItem {
   categoryId: string;
   price: number;
   summary: string;
+  description?: string;
+  howToUse?: string[];
+  whatsInTheBox?: string[];
+  careNotes?: string[];
   highlights: string[];
+  specs?: ProductSpec[];
+  optionsLabel?: string;
+  options?: string[];
   image: string;
+  images?: string[];
+  inStock?: boolean;
   badge?: string;
 }
-
 export const STORE_INFO = {
   name: "KUYENI",
   domain: "kuyeni.com",
@@ -113,10 +126,19 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     badge: "Best Seller",
     summary:
       "High-torque stainless blade system built for smoothies, dry spices, and daily meal prep without overheating.",
+    description:
+      "Designed for daily kitchen prep without motor strain. Handles ice, frozen fruit, smoothies, and dry spices smoothly while keeping cleanup straightforward.",
     highlights: [
       "2-liter shatter-resistant jar",
       "1-year replacement warranty",
     ],
+    specs: [
+      { label: "Capacity", value: "2.0 Liters" },
+      { label: "Order Slot", value: "30% Now / 70% on Delivery (PH)" },
+    ],
+    optionsLabel: "Finish",
+    options: ["Matte Black", "Brushed Steel"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=900&q=80",
   },
@@ -129,11 +151,20 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     badge: "Fast Moving",
     summary:
       "Water-resistant quartz timepiece with scratch-guarded mineral glass and brushed stainless strap.",
+    description:
+      "Clean everyday timepiece pairing a reliable quartz movement with a brushed stainless band that transitions easily from casual wear to formal settings.",
     highlights: [
       "3ATM everyday splash resistance",
       "Luminous hour markers",
       "Includes gift presentation box",
     ],
+    specs: [
+      { label: "Water Resistance", value: "3ATM" },
+      { label: "Movement", value: "Quartz" },
+    ],
+    optionsLabel: "Dial / Strap",
+    options: ["Silver / Black Dial", "Silver / Navy Dial"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80",
   },
@@ -145,11 +176,18 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 45000,
     summary:
       "Wide-angle front and cabin recording with night clarity and automatic loop storage for daily commuters.",
+    description:
+      "Captures road and cabin footage cleanly in daylight and low light, overwriting old clips automatically so recording never stops mid-trip.",
     highlights: [
       "170-degree wide lens coverage",
       "Motion-triggered parking monitor",
       "Plug-and-play windshield mount",
     ],
+    specs: [
+      { label: "Resolution", value: "1080p HD" },
+      { label: "Field of View", value: "170° Wide" },
+    ],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
   },
@@ -161,11 +199,20 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 38000,
     summary:
       "Quiet percussion recovery gun with four interchangeable heads for neck, shoulder, and post-workout relief.",
+    description:
+      "Targeted muscle relief after long hours at a desk or training sessions, built with low-noise operation and quick-swap attachment heads.",
     highlights: [
       "6 adjustable speed levels",
       "USB-C rechargeable battery",
       "Compact carry case included",
     ],
+    specs: [
+      { label: "Speeds", value: "6 Levels" },
+      { label: "Charging", value: "USB-C" },
+    ],
+    optionsLabel: "Color",
+    options: ["Graphite", "Sand"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80",
   },
@@ -177,11 +224,20 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 35000,
     summary:
       "Lightweight cushioned sole paired with an airy knit upper engineered for all-day walking comfort.",
+    description:
+      "Built for warm weather and long days on your feet with a breathable knit upper and flexible outsole that keeps weight down.",
     highlights: [
       "Slip-resistant rubber outsole",
       "Available in sizes 40 to 45",
       "Easy-clean mesh upper",
     ],
+    specs: [
+      { label: "Upper", value: "Breathable Knit" },
+      { label: "Outsole", value: "Slip-Resistant Rubber" },
+    ],
+    optionsLabel: "Size (EU)",
+    options: ["40", "41", "42", "43", "44", "45"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
   },
@@ -193,11 +249,18 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 55000,
     summary:
       "Two-way real-time voice translation across 40+ languages with built-in emergency power bank output.",
+    description:
+      "Pocket travel companion for two-way spoken translation and backup phone charging when you are on the move without reliable data.",
     highlights: [
       "Works with and without Wi-Fi",
       "Dual noise-canceling mics",
       "8-hour continuous battery",
     ],
+    specs: [
+      { label: "Languages", value: "40+ Supported" },
+      { label: "Battery Life", value: "Up to 8 Hours" },
+    ],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80",
   },
@@ -209,11 +272,20 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 28000,
     summary:
       "Over-ear wireless headphones with cushioned cups and clear sound for calls, commutes, and long listening sessions.",
+    description:
+      "Lightweight over-ear wireless audio with soft ear cushions and a foldable frame that packs easily into a backpack or carry-on.",
     highlights: [
       "Bluetooth wireless connection",
       "Built-in microphone",
       "Foldable travel-friendly frame",
     ],
+    specs: [
+      { label: "Connectivity", value: "Bluetooth Wireless" },
+      { label: "Form Factor", value: "Foldable Over-Ear" },
+    ],
+    optionsLabel: "Color",
+    options: ["Obsidian Black", "Slate Grey"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
   },
@@ -225,15 +297,45 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     price: 42000,
     summary:
       "Responsive running shoes with a padded collar and grippy sole for training and everyday wear.",
+    description:
+      "Cushioned everyday trainers balanced for road runs, workouts, and errands with steady grip and ankle support.",
     highlights: [
       "Shock-absorbing midsole",
       "Available in sizes 40 to 45",
       "Breathable upper",
     ],
+    specs: [
+      { label: "Midsole", value: "Shock-Absorbing Cushion" },
+      { label: "Use", value: "Training & Everyday" },
+    ],
+    optionsLabel: "Size (EU)",
+    options: ["40", "41", "42", "43", "44", "45"],
+    inStock: true,
     image:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
   },
 ];
+
+// Dedicated catalog array: start with FEATURED_PRODUCTS and append extra catalog items here
+export const PRODUCTS: ProductItem[] = [...FEATURED_PRODUCTS];
+
+export function getProductById(id: string): ProductItem | undefined {
+  return PRODUCTS.find((item) => item.id === id);
+}
+
+export function getRelatedProducts(
+  product: ProductItem,
+  limit = 4,
+): ProductItem[] {
+  const sameCategory = PRODUCTS.filter(
+    (item) => item.id !== product.id && item.categoryId === product.categoryId,
+  );
+  const others = PRODUCTS.filter(
+    (item) => item.id !== product.id && item.categoryId !== product.categoryId,
+  );
+
+  return [...sameCategory, ...others].slice(0, limit);
+}
 
 export function formatNaira(amount: number): string {
   return `₦${amount.toLocaleString("en-NG")}`;

@@ -1,17 +1,17 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { formatNaira, type ProductItem } from "../../data/storeData";
 
 interface ProductCardProps {
   product: ProductItem;
-  onSelect: (product: ProductItem) => void;
+  onSelect?: (product: ProductItem) => void;
 }
 
-export default function ProductCard({ product, onSelect }: ProductCardProps) {
+export default function ProductCard({ product }: ProductCardProps) {
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(product)}
+    <Link
+      href={`/products/${product.id}`}
       className="group relative block w-full aspect-[3/4] rounded-2xl overflow-hidden text-left cursor-pointer"
     >
       <Image
@@ -52,6 +52,6 @@ export default function ProductCard({ product, onSelect }: ProductCardProps) {
           </span>
         </span>
       </span>
-    </button>
+    </Link>
   );
 }
