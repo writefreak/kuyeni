@@ -56,17 +56,6 @@ export default function CatCards({
           ) : (
             <span />
           )}
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onAction?.(id);
-            }}
-            className="hidden md:flex items-center justify-center h-8 w-8 rounded-full liquid-glass text-black text-xs font-semibold transition-colors cursor-pointer"
-          >
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </button>
         </div>
 
         <div>

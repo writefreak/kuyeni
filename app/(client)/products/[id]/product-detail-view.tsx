@@ -346,15 +346,15 @@ export default function ProductDetailView({
                 href={whatsappOrderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+                className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-xs md:text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
               >
                 <span>Place an Order</span>
               </a>
               <Link
-                href="/#how-it-works"
-                className="inline-flex gap-1 items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-sm font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors"
+                href="#"
+                className="inline-flex gap-1 items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-xs md:text-sm font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors"
               >
-                See Video Demo
+                See Video
                 <SquarePlay className="w-4 h-4" />
               </Link>
             </div>

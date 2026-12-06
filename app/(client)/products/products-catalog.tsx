@@ -111,7 +111,7 @@ export default function ProductsCatalogClient({
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         className="pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4"
       >
-        <div className="pt-8">
+        <div className="ppt-6 md:pt-8">
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
             All Products
           </h1>
@@ -132,7 +132,7 @@ export default function ProductsCatalogClient({
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-6 space-y-4"
+        className="pt-4 md:pt-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
@@ -209,16 +209,16 @@ export default function ProductsCatalogClient({
             transition={{ duration: 0.3 }}
             className="rounded-3xl border border-border bg-surface p-8 sm:p-12 text-center space-y-4"
           >
-            <h2 className="text-lg sm:text-xl font-bold text-text-primary">
+            <h2 className="text-sm md:text-lg font-bold text-text-primary">
               No matching products found
             </h2>
-            <p className="text-sm text-text-secondary max-w-md mx-auto">
+            <p className="text-xs md:text-sm text-text-secondary max-w-md mx-auto">
               Try another product name or switch to another category.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center rounded-full bg-accent px-5 py-2.5 text-xs md:text-sm font-semibold text-white hover:bg-accent-hover transition-colors cursor-pointer"
             >
               Reset Filters
             </button>
