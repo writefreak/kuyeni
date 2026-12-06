@@ -31,13 +31,6 @@ export default function ProductCard({ product }: ProductCardProps) {
           ) : (
             <span />
           )}
-
-          <span
-            aria-hidden="true"
-            className="hidden md:flex items-center justify-center h-8 w-8 shrink-0 rounded-full liquid-glass text-black"
-          >
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </span>
         </span>
 
         <span className="block rounded-xl border border-white/20 bg-black/35 backdrop-blur-md p-3">

@@ -23,7 +23,7 @@ export default function HeroSection() {
 
   return (
     <section ref={sectionRef} className="">
-      <div className="relative min-h-[520px] md:min-h-screen overflow-hidden ">
+      <div className="relative min-h-[520px] md:min-h-dvh overflow-hidden ">
         <motion.div
           style={{ y: mediaY }}
           className="absolute -inset-y-12 inset-x-0 transform-gpu backface-hidden"
@@ -57,7 +57,7 @@ export default function HeroSection() {
 
         <motion.div
           style={{ y: contentY }}
-          className="relative z-10 w-full max-w-6xl mx-auto p-6 md:px-12 flex flex-col pt-32 transform-gpu backface-hidden"
+          className="relative z-10 w-full max-w-6xl mx-auto p-6 md:px-12 flex flex-col pt-32 2xl:pt-48 transform-gpu backface-hidden"
         >
           <motion.div
             initial={{ opacity: 0, y: 44, scale: 0.96 }}
@@ -117,51 +117,6 @@ export default function HeroSection() {
               </a>
             </motion.div>
           </motion.div>
-
-          {/* <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
-            className="liquid-glass rounded-2xl p-5 max-w-sm w-full text-text-primary"
-          >
-            <div className="flex flex-col gap-3.5">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <PlayCircle className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">Real Video Demos</p>
-                  <p className="text-xs text-text-secondary mt-0.5">
-                    Watch how every item works before placing an order.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">30% Deposit Structure</p>
-                  <p className="text-xs text-text-secondary mt-0.5">
-                    Confirm dispatch with 30% now and pay 70% to the rider.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <Truck className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold">Instant Call Confirmation</p>
-                  <p className="text-xs text-text-secondary mt-0.5">
-                    Our team calls immediately after your order is logged.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </motion.div> */}
         </motion.div>
       </div>
     </section>
