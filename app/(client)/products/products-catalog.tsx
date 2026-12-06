@@ -250,7 +250,10 @@ export default function ProductsCatalogClient({
                   href={`/products/${product.id}`}
                   className="group flex h-full items-start gap-3.5 rounded-2xl border border-border bg-surface p-3.5 hover:border-accent transition-colors"
                 >
-                  <div className="h-40 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
+                  <div className="relative h-40 w-40 shrink-0 overflow-hidden rounded-xl bg-bg-secondary">
+                    <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white">
+                      {product.category}
+                    </span>
                     <img
                       src={product.image}
                       alt={product.name}
@@ -260,13 +263,7 @@ export default function ProductsCatalogClient({
 
                   <div className="min-w-0 flex-1 flex flex-col justify-between h-full">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                          {product.category}
-                        </span>
-                      </div>
-
-                      <h2 className="mt-1 text-sm sm:text-base font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
+                      <h2 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
                         {product.name}
                       </h2>
 
