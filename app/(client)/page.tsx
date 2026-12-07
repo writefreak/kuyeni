@@ -11,6 +11,8 @@ import CtaBandSection from "../../components/CtaBandSection";
 import Footer from "../../components/Footer";
 import FloatingWhatsAppButton from "../../components/FloatingWhatsAppButton";
 import OrderModal from "../../components/OrderModal";
+import TestHero from "../../components/test-hero";
+import MobileHero from "../../components/mobile-hero";
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [activeOrderProduct, setActiveOrderProduct] =
@@ -20,6 +22,8 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-bg-primary text-text-primary">
       {/* <Navbar /> */}
       <main className="flex-1">
+        {/* <TestHero /> */}
+        <MobileHero />
         <HeroSection />
         <CategoriesSection
           selectedCategory={selectedCategory}

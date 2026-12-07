@@ -22,6 +22,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const navLinks = [
+    { label: "Home", mobileLabel: "Home", href: "/" },
     { label: "Categories", mobileLabel: "Categories", href: "#categories" },
     { label: "Featured", mobileLabel: "Featured", href: "#featured" },
     {
