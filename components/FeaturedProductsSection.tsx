@@ -66,7 +66,7 @@ export default function FeaturedProductsSection({
         <div className="mb-10 flex justify-between ">
           <div className="">
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-              Latest Arrivals
+              Trending Now
             </h2>
             <p className="mt-2 text-text-secondary text-sm md:text-base max-w-xl">
               Tap any item to see its full details, including the total price,
@@ -96,7 +96,7 @@ export default function FeaturedProductsSection({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.4, delay: index * 0.05 }}
-              className="w-60 shrink-0 md:w-auto"
+              className="w-75 shrink-0 md:w-auto"
             >
               <ProductCard product={product} />
             </motion.div>

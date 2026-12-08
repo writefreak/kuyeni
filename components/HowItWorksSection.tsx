@@ -48,7 +48,7 @@ export default function HowItWorksSection() {
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
             How to Order from KUYENI
           </h2>
-          <p className="mt-3 text-text-secondary text-sm md:text-base leading-relaxed">
+          <p className="mt-3 text-text-secondary text-xs md:text-base leading-relaxed">
             KUYENI connects buyers with practical, tested products across home,
             tech, auto, and personal lifestyle without guesswork or hidden
             charges.

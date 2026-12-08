@@ -25,7 +25,7 @@ export default function CatCards({
 }: CatCardsProps) {
   return (
     <article
-      className={`group relative aspect-9/10 w-60 shrink-0 overflow-hidden rounded-4xl border bg-slate-100 transition-shadow hover:shadow-md md:w-80 ${className}`}
+      className={`group relative aspect-9/10 w-75 shrink-0 overflow-hidden rounded-4xl border bg-slate-100 transition-shadow hover:shadow-md md:w-80 ${className}`}
     >
       <Image
         src={imageSrc}
