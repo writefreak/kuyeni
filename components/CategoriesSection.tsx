@@ -54,7 +54,7 @@ export default function CategoriesSection({
   return (
     <section
       id="categories"
-      className="py-24 bg-bg-primary md:py-28 px-4 md:px-12 "
+      className="py-24 bg-bg-primary  md:py-28 px-4 md:px-12 "
     >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -62,7 +62,7 @@ export default function CategoriesSection({
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
               Explore by Category
             </h2>
-            <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
+            <p className="mt-2 text-text-secondary text-sm md:text-base max-w-xl">
               Select a department to filter available products or explore our
               full catalog across nine everyday collections.
             </p>
@@ -91,7 +91,7 @@ export default function CategoriesSection({
               if (dragged.current) e.stopPropagation();
             }}
             onDragStart={(e) => e.preventDefault()}
-            className="flex w-max gap-3 md:gap-6 transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            className="flex w-max gap-3  transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
           >
             {loopItems.map((category, idx) => (
               <CatCards
@@ -101,7 +101,6 @@ export default function CategoriesSection({
                 description={category.itemsSummary}
                 imageSrc={category.image}
                 badgeText={`${category.productCount} items`}
-                actionLabel={`Explore ${category.name}`}
                 isSelected={selectedCategory === category.id}
                 onAction={handleAction}
               />

@@ -34,13 +34,19 @@ export default function CtaBandSection() {
       <motion.div
         aria-hidden="true"
         style={reduceMotion ? undefined : { y: parallaxY }}
-        className="pointer-events-none absolute -inset-x-0 -inset-y-16 will-change-transform transform-gpu"
+        className="pointer-events-none absolute inset-x-0 -inset-y-16 transform-gpu will-change-transform"
       >
-        <img
-          src="/order.jpg"
-          alt=""
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/order.jpg"
           className="h-full w-full object-cover object-center"
-        />
+        >
+          <source src="/order.mp4" type="video/mp4" />
+        </video>
       </motion.div>
 
       <div aria-hidden="true" className="absolute inset-0 bg-black/60" />

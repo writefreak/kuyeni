@@ -68,7 +68,7 @@ export default function FeaturedProductsSection({
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
               Latest Arrivals
             </h2>
-            <p className="mt-2 text-text-secondary text-xs md:text-sm max-w-xl">
+            <p className="mt-2 text-text-secondary text-sm md:text-base max-w-xl">
               Tap any item to see its full details, including the total price,
               the 30% deposit, and the 70% balance you pay the delivery rider.
             </p>
@@ -87,7 +87,7 @@ export default function FeaturedProductsSection({
         <div
           ref={trackRef}
           onScroll={handleScroll}
-          className="flex gap-3 overflow-x-auto overflow-y-hidden py-1 scrollbar-none [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:py-0"
+          className="flex gap-3 overflow-x-auto overflow-y-hidden py-1 scrollbar-none [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:py-0"
         >
           {productsToDisplay.map((product, index) => (
             <motion.div
@@ -98,7 +98,7 @@ export default function FeaturedProductsSection({
               transition={{ duration: 0.4, delay: index * 0.05 }}
               className="w-60 shrink-0 md:w-auto"
             >
-              <ProductCard product={product} onSelect={onOrderProduct} />
+              <ProductCard product={product} />
             </motion.div>
           ))}
         </div>

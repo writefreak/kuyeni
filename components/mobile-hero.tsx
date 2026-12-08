@@ -38,7 +38,10 @@ export default function MobileHero() {
   }, [isInView]);
 
   return (
-    <section ref={sectionRef} className="px-4 pt-32 pb-10 md:hidden">
+    <section
+      ref={sectionRef}
+      className="px-4 pt-32 pb-24 border border-gray-50 md:hidden"
+    >
       <div className="mx-auto w-full max-w-md">
         {/* Hero Copy & CTA */}
         <div>

@@ -115,7 +115,7 @@ export default function ProductsCatalogClient({
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
             All Products
           </h1>
-          <p className="mt-2 text-xs md:text-sm text-text-secondary max-w-xl">
+          <p className="mt-2 text-xs md:text-base text-text-secondary max-w-xl">
             Browse available stock across KUYENI categories, filter by name or
             category, and switch between card and list views.
           </p>
@@ -234,7 +234,7 @@ export default function ProductsCatalogClient({
                 transition: { staggerChildren: 0.05 },
               },
             }}
-            className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5"
+            className="grid grid-cols-1 md:grid-cols-3 2xl:grid-cols-3 gap-3"
           >
             {filteredProducts.map((product) => (
               <motion.div
@@ -266,7 +266,7 @@ export default function ProductsCatalogClient({
                 transition: { staggerChildren: 0.04 },
               },
             }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
           >
             {filteredProducts.map((product) => (
               <motion.div
@@ -283,7 +283,7 @@ export default function ProductsCatalogClient({
               >
                 <Link
                   href={`/products/${product.id}`}
-                  className="group relative flex h-full items-start gap-3.5 shadow-xs overflow-hidden rounded-4xl border border-border bg-surface p-3.5 transition-colors"
+                  className="group relative flex h-full items-start gap-3.5 shadow-xs overflow-hidden rounded-4xl border border-border bg-surface p-3 transition-colors"
                 >
                   <div
                     aria-hidden="true"
@@ -291,30 +291,33 @@ export default function ProductsCatalogClient({
                   />
 
                   <div className="relative z-10 h-32 w-40 shrink-0 overflow-hidden rounded-2xl bg-bg-secondary">
-                    <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 z-10 rounded-full px-2.5 py-1 text-[10px] font-semibold text-sm text-white">
-                      {product.category}
-                    </span>
                     <img
                       src={product.image}
                       alt={product.name}
-                      className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
+
+                    <span className="liquid-glass-dark-overlay absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[10px] font-semibold text-white">
+                      {product.category}
+                    </span>
+
+                    <span className="absolute bottom-2.5 right-2.5 rounded-full bg-white px-2.5 py-1 text-sm font-extrabold text-text-primary shadow-sm">
+                      {formatNaira(product.price)}
+                    </span>
                   </div>
 
-                  <div className="relative z-10 min-w-0 flex-1 flex flex-col justify-between h-full">
-                    <div>
-                      <h2 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-accent transition-colors line-clamp-1">
-                        {product.name}
-                      </h2>
+                  <div className="relative z-10 flex min-w-0 flex-1 flex-col self-stretch">
+                    <h2 className="line-clamp-1 text-sm font-bold text-text-primary transition-colors group-hover:text-accent sm:text-base">
+                      {product.name}
+                    </h2>
 
-                      <p className="mt-1 text-xs text-text-secondary line-clamp-2">
-                        {product.summary}
-                      </p>
-                    </div>
+                    <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
+                      {product.summary}
+                    </p>
 
-                    <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between gap-2">
-                      <span className="text-sm sm:text-base font-extrabold text-text-primary">
-                        {formatNaira(product.price)}
+                    <div className="mt-auto flex justify-end pt-2">
+                      <span className="inline-flex items-center rounded-full bg-accent px-3 py-2.5 text-xs font-medium text-white transition-colors group-hover:bg-accent-hover md:px-4">
+                        View Product
                       </span>
                     </div>
                   </div>

@@ -1,50 +1,53 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { formatNaira, type ProductItem } from "../../data/storeData";
 
 interface ProductCardProps {
   product: ProductItem;
-  onSelect?: (product: ProductItem) => void;
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       href={`/products/${product.id}`}
-      className="group relative block w-full aspect-[3/4] rounded-2xl overflow-hidden text-left cursor-pointer"
+      className="group flex h-full w-full flex-col overflow-hidden rounded-4xl border bg-white text-left transition-shadow hover:shadow-md"
     >
-      <Image
-        src={product.image}
-        alt={product.name}
-        fill
-        className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-        sizes="(max-width: 767px) 240px, 240px"
-      />
+      <div className="p-2.5 pb-2 md:pb-4">
+        <div className="relative aspect-6/5 overflow-hidden rounded-2xl bg-slate-100 sm:aspect-3/2">
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 639px) 214px, 294px"
+          />
 
-      <span className="relative z-10 h-full p-2.5 flex flex-col justify-between text-white">
-        <span className="flex items-center justify-between gap-2">
-          {product.category ? (
-            <span className="liquid-glass text-[11px] font-semibold text-text-primary px-2.5 py-1 rounded-full">
+          {product.category && (
+            <span className="liquid-glass absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-text-primary">
               {product.category}
             </span>
-          ) : (
-            <span />
           )}
-        </span>
 
-        <span className="block rounded-xl border border-white/20 bg-black/35 backdrop-blur-md p-3">
-          <span className="text-sm font-bold leading-snug text-balance line-clamp-2 min-h-[2lh]">
-            {product.name}
-          </span>
-          <span className="mt-1 text-xs text-white/85 text-pretty line-clamp-2 min-h-[2lh]">
-            {product.summary}
-          </span>
-          <span className="mt-2 block text-base font-extrabold font-heading">
+          <p className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1.5 font-heading text-sm font-extrabold text-text-primary shadow-sm md:text-base">
             {formatNaira(product.price)}
-          </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-4 pt-4 pb-2 sm:pt-5">
+        <h3 className="line-clamp-1 text-sm font-semibold leading-snug text-text-primary md:text-lg">
+          {product.name}
+        </h3>
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
+          {product.summary}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-end p-3">
+        <span className="inline-flex items-center rounded-full bg-accent px-3 py-2.5 text-xs font-medium text-white transition-colors group-hover:bg-accent-hover md:px-4 md:text-xs">
+          View Product
         </span>
-      </span>
+      </div>
     </Link>
   );
 }

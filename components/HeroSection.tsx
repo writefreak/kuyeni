@@ -177,8 +177,8 @@ export default function HeroSection() {
                 className="md:mt-4 text-xs md:text-sm text-neutral-700 leading-relaxed max-w-sm md:max-w-md"
               >
                 Shop kitchen blenders, wristwatches, gadgets and other daily
-                essentials. Pay 30% to confirm your order and settle the
-                remaining 70% when the rider arrives.
+                essentials. Pay 30% for orders within Port Harcourt to confirm
+                your order and settle the remaining 70% when the rider arrives.
               </motion.p>
 
               <motion.div

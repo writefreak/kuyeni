@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 
 export interface CatCardsProps {
   id: string;
@@ -8,7 +7,6 @@ export interface CatCardsProps {
   imageSrc: string;
   imageAlt?: string;
   badgeText?: string;
-  actionLabel?: string;
   isSelected?: boolean;
   onAction?: (id: string) => void;
   className?: string;
@@ -21,52 +19,44 @@ export default function CatCards({
   imageSrc,
   imageAlt,
   badgeText,
-  actionLabel = "Explore",
   isSelected = false,
   onAction,
   className = "",
 }: CatCardsProps) {
   return (
     <article
-      onClick={() => onAction?.(id)}
-      // className={`group relative w-72 sm:w-80 aspect-[16/10] shrink-0 rounded-2xl liquid-glass border transition-colors overflow-hidden cursor-pointer ${
-      className={`group relative w-52 sm:w-64 aspect-[3/4] shrink-0 rounded-2xl transition-colors overflow-hidden cursor-pointer ${
-        isSelected ? "" : ""
-      } ${className}`}
+      className={`group relative aspect-9/10 w-60 shrink-0 overflow-hidden rounded-4xl border bg-slate-100 transition-shadow hover:shadow-md md:w-80 ${className}`}
     >
       <Image
         src={imageSrc}
         alt={imageAlt ?? title}
         fill
-        className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
-        sizes="(max-width: 640px) 208px, 256px"
+        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+        sizes="(max-width: 767px) 240px, 320px"
       />
 
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-black/80 via-black/35 to-black/15"
-      />
+      {badgeText && (
+        <span className="liquid-glass absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-text-primary">
+          {badgeText}
+        </span>
+      )}
 
-      <div className="relative z-10 h-full p-4 flex flex-col justify-between text-white">
-        <div className="flex items-center justify-between gap-2">
-          {badgeText ? (
-            <span className="liquid-glass text-xs font-semibold text-text-primary px-3 py-1 rounded-full">
-              {badgeText}
-            </span>
-          ) : (
-            <span />
-          )}
-        </div>
-
-        <div>
-          <h3 className="text-base sm:text-lg font-bold leading-snug">
-            {title}
-          </h3>
-          <p className="mt-0.5 text-xs text-white/85 line-clamp-2">
-            {description}
-          </p>
-        </div>
+      <div className="absolute inset-x-2.5 bottom-2.5 rounded-3xl bg-white p-4">
+        <h3 className="text-sm font-semibold leading-snug text-text-primary md:text-base">
+          {title}
+        </h3>
+        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
+          {description}
+        </p>
       </div>
+
+      <button
+        type="button"
+        onClick={() => onAction?.(id)}
+        aria-pressed={isSelected}
+        aria-label={title}
+        className="absolute inset-0 z-10 cursor-pointer rounded-4xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+      />
     </article>
   );
 }
