@@ -63,16 +63,14 @@ export const CATEGORIES: CategoryItem[] = [
     name: "Travel Essentials",
     itemsSummary: "Backpacks, travel adapters, compact power banks",
     productCount: 7,
-    image:
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80",
+    image: "/travel.jpg",
   },
   {
     id: "car-tech",
     name: "Car Tech",
     itemsSummary: "Dash cams, GPS trackers, magnetic phone mounts",
     productCount: 9,
-    image:
-      "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+    image: "/cartech.jpeg",
   },
   {
     id: "accessories",
@@ -88,31 +86,28 @@ export const CATEGORIES: CategoryItem[] = [
     itemsSummary: "Everyday sneakers, running trainers, casual footwear",
     productCount: 16,
     image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "apparel",
     name: "Apparel",
     itemsSummary: "Knitwear, breathable tees, everyday wardrobe pieces",
     productCount: 22,
-    image:
-      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80",
+    image: "/apparel.jpeg",
   },
   {
     id: "kids-play",
     name: "Kids & Play",
     itemsSummary: "Building blocks, plush companions, learning sets",
     productCount: 12,
-    image:
-      "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=900&q=80",
+    image: "/kids.jpeg",
   },
   {
     id: "wellness-self-care",
     name: "Wellness & Self-Care",
     itemsSummary: "Massagers, smart scales, self-care aids",
     productCount: 10,
-    image:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=80",
+    image: "/wellness.jpeg",
   },
 ];
 
@@ -139,8 +134,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     optionsLabel: "Finish",
     options: ["Matte Black", "Brushed Steel"],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=900&q=80",
+    image: "/blender.jpg",
   },
   {
     id: "chronos-classic-watch",
@@ -188,8 +182,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
       { label: "Field of View", value: "170° Wide" },
     ],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+    image: "/dashcam.jpg",
   },
   {
     id: "therapulse-deep-massager",
@@ -213,8 +206,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     optionsLabel: "Color",
     options: ["Graphite", "Sand"],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80",
+    image: "/massage.jpg",
   },
   {
     id: "aerostride-knit-sneakers",
@@ -261,8 +253,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
       { label: "Battery Life", value: "Up to 8 Hours" },
     ],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=900&q=80",
+    image: "/voice.jpg",
   },
   {
     id: "sonicwave-wireless-headphones",
@@ -286,8 +277,7 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     optionsLabel: "Color",
     options: ["Obsidian Black", "Slate Grey"],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
+    image: "/headset.jpg",
   },
   {
     id: "velocity-running-sneakers",
@@ -311,8 +301,29 @@ export const FEATURED_PRODUCTS: ProductItem[] = [
     optionsLabel: "Size (EU)",
     options: ["40", "41", "42", "43", "44", "45"],
     inStock: true,
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+    image: "/shoes.jpg",
+  },
+  {
+    id: "brickbuddy-learning-blocks",
+    name: "BrickBuddy 120-Piece Building Blocks",
+    category: "Kids & Play",
+    categoryId: "kids-play",
+    price: 22000,
+    summary:
+      "Colourful interlocking blocks with rounded edges that help children build, sort, and imagine for hours on end.",
+    description:
+      "A starter set designed to grow with your child, from simple stacking for toddlers to detailed builds for older kids. The pieces are smooth, sturdy, and easy to clean, and they come in a storage tub for quick tidy-ups.",
+    highlights: [
+      "120 pieces in bright, mixed colours",
+      "Smooth rounded edges, safe for small hands",
+      "Reusable storage tub included",
+    ],
+    specs: [
+      { label: "Pieces", value: "120" },
+      { label: "Recommended Age", value: "3 Years and Above" },
+    ],
+    inStock: true,
+    image: "/block.jpg",
   },
 ];
 

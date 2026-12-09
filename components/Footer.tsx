@@ -19,10 +19,16 @@ export default function Footer() {
               />
             </div>
           </a>
-          <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
-            Verified everyday tech, home appliances, car gadgets, wellness
-            tools, and lifestyle goods with transparent 30% deposit ordering.
-          </p>
+          <div>
+            <span className="text-base font-display font-semibold">
+              Making Lifestyle an Aura
+            </span>
+            <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
+              At Kuyeni, we believe shopping should be simple, convenient and
+              enjoyable, so we bring you quality fashion, accessories and
+              gadgets that complement your lifestyle, all in one place.
+            </p>
+          </div>
         </div>
 
         <div>
@@ -56,8 +62,10 @@ export default function Footer() {
             </Link>
             <li>Email: {STORE_INFO.email}</li>
             <li>WhatsApp: {STORE_INFO.whatsappDisplay}</li>
-            <li>Payment Terms: 30% Now, 70% to Rider</li>
-            <li>Payment Terms: 30% Now, 70% to Rider</li>
+            <li>
+              Payment Terms: 30% Now, 70% to Rider for orders within Port
+              Harcourt
+            </li>
           </ul>
         </div>
       </div>

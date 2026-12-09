@@ -57,9 +57,9 @@ export default function CtaBandSection() {
             Ready to place an order <br /> from our collection?
           </h2>
           <p className="mt-3 text-white/80 text-xs md:text-sm leading-relaxed">
-            Pick an item from our to lock in your 30% order slot from our
-            verified collection. The remaining 70% is paid to the delivery rider
-            when your order arrives.
+            Pick an item from our verified collection. For orders in Port
+            Harcourt, pay 30% to lock in your slot, and the remaining 70% goes
+            to the delivery rider on arrival.
           </p>
         </div>
 

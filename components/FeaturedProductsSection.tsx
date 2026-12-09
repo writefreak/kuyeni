@@ -24,9 +24,11 @@ export default function FeaturedProductsSection({
       ? FEATURED_PRODUCTS
       : FEATURED_PRODUCTS.filter((p) => p.categoryId === selectedCategory);
 
-  const productsToDisplay = (
-    visibleProducts.length > 0 ? visibleProducts : FEATURED_PRODUCTS
-  ).slice(0, 8);
+  const productsToDisplay =
+    visibleProducts.length > 0 ? visibleProducts : FEATURED_PRODUCTS;
+  // const productsToDisplay = (
+  //   visibleProducts.length > 0 ? visibleProducts : FEATURED_PRODUCTS
+  // ).slice(0, 8);
 
   const lastIndex = productsToDisplay.length - 1;
 

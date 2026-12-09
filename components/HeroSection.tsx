@@ -140,7 +140,7 @@ export default function HeroSection() {
             }}
             className="pb-4 flex items-center gap-2 text-[13.5px] text-neutral-800"
           >
-            <span className="bg-accent/15 p-2 px-3 rounded-full border-accent">
+            <span className="bg-accent/15 p-2 px-3 rounded-full font-medium border-accent">
               Making Lifestyle an Aura
             </span>
           </motion.p>
@@ -176,9 +176,9 @@ export default function HeroSection() {
                 }}
                 className="md:mt-4 text-xs md:text-sm text-neutral-700 leading-relaxed max-w-sm md:max-w-md"
               >
-                Shop kitchen blenders, wristwatches, gadgets and other daily
-                essentials. Pay 30% for orders within Port Harcourt to confirm
-                your order and settle the remaining 70% when the rider arrives.
+                Shop gadgets, wristwatches, blenders and other daily essentials.
+                Pay 30% for orders within Port Harcourt to confirm your order
+                and settle the remaining 70% when the rider arrives.
               </motion.p>
 
               <motion.div
