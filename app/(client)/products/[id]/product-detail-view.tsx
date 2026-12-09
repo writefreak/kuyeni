@@ -319,7 +319,6 @@ export default function ProductDetailView({
                 />
               </div>
             </div>
-
             <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2 text-xs sm:text-sm">
               <div className="flex items-center justify-between text-text-secondary">
                 <span className="text-sm">Item Subtotal ({quantity})</span>
@@ -328,13 +327,17 @@ export default function ProductDetailView({
                 </span>
               </div>
               <div className="flex items-center justify-between text-text-secondary">
-                <span className="text-sm">30% Commitment Fee (Order Slot)</span>
+                <span className="text-sm">
+                  30% Commitment Fee (Port Harcourt Orders)
+                </span>
                 <span className="font-semibold text-text-primary">
                   {formatNaira(depositAmount)}
                 </span>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-border text-text-secondary">
-                <span className="text-sm">70% Balance on Delivery</span>
+                <span className="text-sm">
+                  70% Balance on Delivery (Port Harcourt Only)
+                </span>
                 <span className="font-semibold text-accent">
                   {formatNaira(balanceAmount)}
                 </span>

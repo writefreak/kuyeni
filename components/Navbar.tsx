@@ -43,7 +43,7 @@ export default function Navbar() {
     <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary Navigation"
-        className="max-w-6xl md:max-w-3xl mx-auto liquid-glass rounded-full px-5 py-3 md:py-2 flex items-center justify-between"
+        className="max-w-6xl md:max-w-3xl md:border-none border border-gray-200 mx-auto liquid-glass rounded-full px-5 py-3 md:py-2 flex items-center justify-between"
       >
         <a
           href="/"

@@ -18,7 +18,7 @@ const STEPS = [
   {
     title: "Fill the Quick Order Form",
     description:
-      "Choose your quantity, then enter your name, phone number, and delivery address. Your 30% deposit and rider balance will be calculated automatically.",
+      "Choose your quantity, then enter your name, phone number, and delivery address. Port Harcourt only: 30% deposit and rider balance calculate automatically.",
     icon: ClipboardCheck,
   },
   {
@@ -28,9 +28,9 @@ const STEPS = [
     icon: PhoneCall,
   },
   {
-    title: "Inspect and Pay 70% to Rider",
+    title: "Inspect and Make Payment",
     description:
-      "Your package arrives at your doorstep. Confirm your item is in good condition and pay the remaining 70% balance to the rider.",
+      "Your package arrives at your doorstep. Check your item's condition, then pay the remaining 70% to the rider (Port Harcourt orders only).",
     icon: PackageCheck,
   },
 ];

@@ -152,7 +152,7 @@ export default function RelatedProductsCarousel({
             <div
               key={`${item.id}-${idx}`}
               onDragStart={(e) => e.preventDefault()}
-              className="w-[78%] shrink-0 select-none sm:w-[calc((100%_-_16px)/2)] lg:w-[calc((100%_-_48px)/4)]"
+              className="w-[78%] shrink-0 select-none md:w-[30%]"
             >
               <ProductCard product={item} />
             </div>
