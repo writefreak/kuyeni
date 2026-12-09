@@ -7,8 +7,8 @@ export default function AdminOrdersPage() {
   return (
     <AdminShell>
       <PageHeader
-        title="Orders"
-        description="Read-only record of customer orders, delivery addresses, total amounts, and deposit amounts paid."
+        title="Customer Orders"
+        description="Track customer orders, delivery addresses, total amounts, and deposit amounts paid here"
       />
       <OrdersTable orders={MOCK_ORDERS} />
     </AdminShell>
