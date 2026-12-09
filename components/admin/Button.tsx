@@ -17,15 +17,14 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-accent hover:bg-accent-hover text-white border border-transparent shadow-xs",
   secondary:
     "bg-surface hover:bg-bg-secondary text-text-primary border border-border",
-  danger:
-    "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200",
+  danger: "bg-red-50 hover:bg-red-100 text-red-700 border border-red-200",
   ghost:
     "bg-transparent hover:bg-bg-secondary text-text-secondary hover:text-text-primary border border-transparent",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "px-3.5 py-2 text-xs font-semibold rounded-xl min-h-9",
-  md: "px-4 py-2.5 text-sm font-semibold rounded-2xl min-h-11",
+  md: "px-4 py-2.5 text-sm font-semibold rounded-full min-h-11",
 };
 
 export default function Button({

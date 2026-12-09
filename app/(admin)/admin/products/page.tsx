@@ -11,15 +11,7 @@ export default function AdminProductsPage() {
     <AdminShell>
       <PageHeader
         title="Products"
-        description="Browse catalog items, check visibility status, edit product details, or add a new item."
-        action={
-          <Link href="/admin/products/new">
-            <Button>
-              <Plus className="h-4 w-4" />
-              <span>Add product</span>
-            </Button>
-          </Link>
-        }
+        description="Create and manage KUYENI products and their visibility status"
       />
 
       <ProductsListClient initialProducts={INITIAL_ADMIN_PRODUCTS} />

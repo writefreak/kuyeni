@@ -29,6 +29,7 @@ export interface ProductItem {
   image: string;
   images?: string[];
   inStock?: boolean;
+  isTrending?: boolean;
   badge?: string;
 }
 export const STORE_INFO = {

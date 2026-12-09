@@ -31,6 +31,7 @@ export interface AdminOrder {
 
 export interface AdminProduct extends ProductItem {
   isHidden: boolean;
+  isTrending?: boolean;
 }
 
 export interface TopProductMetric {
@@ -84,6 +85,7 @@ export const INITIAL_ADMIN_PRODUCTS: AdminProduct[] = PRODUCTS.map(
   (product, index) => ({
     ...product,
     isHidden: index === 3 || index === 9,
+    isTrending: Boolean(product.isTrending),
   }),
 );
 
