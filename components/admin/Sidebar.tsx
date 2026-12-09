@@ -12,6 +12,7 @@ import {
   PanelLeft,
   ShoppingBag,
 } from "lucide-react";
+import { useState } from "react";
 
 interface NavItem {
   label: string;
@@ -45,7 +46,7 @@ export default function Sidebar({
     }
     return pathname === href || pathname.startsWith(`${href}/`);
   }
-
+  const [profileOpen, setProfileOpen] = useState(false);
   return (
     <header
       className={
@@ -140,6 +141,16 @@ export default function Sidebar({
               : "flex items-center justify-end gap-2 shrink-0"
           }
         >
+          <button
+            type="button"
+            aria-label="Open profile menu"
+            aria-haspopup="menu"
+            aria-expanded={profileOpen}
+            onClick={() => setProfileOpen((prev) => !prev)}
+            className="relative block h-11 w-11 text-white font-bold text-base cursor-pointer overflow-hidden rounded-full border border-border bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+          >
+            KY
+          </button>
           <Link
             href="/admin/login"
             onClick={onNavigate}

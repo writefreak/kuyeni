@@ -11,6 +11,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -30,7 +31,7 @@ export default function AdminRootLayout({
 }) {
   return (
     <html
-      className={`${plusJakarta.variable} ${inter.variable} min-h-screen bg-bg-primary text-text-primary font-body antialiased selection:bg-accent-soft selection:text-text-primary`}
+      className={`${plusJakarta.variable} ${inter.variable} bg-bg-primary `}
     >
       <body>{children}</body>
     </html>

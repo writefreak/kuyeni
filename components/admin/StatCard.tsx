@@ -27,10 +27,10 @@ export default function StatCard({
 
       <div className="flex items-start justify-between gap-">
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs md:text-sm  text-neutral-500">{label}</span>
           <span className="text-[20px] md:text-[26px] font-bold tracking-tight text-neutral-900 font-heading leading-tight">
             {value}
           </span>
+          <span className="text-xs md:text-sm  text-neutral-500">{label}</span>
         </div>
       </div>
     </div>

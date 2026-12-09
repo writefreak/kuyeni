@@ -1,95 +1,143 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import Sidebar from "./Sidebar";
+import {
+  FolderTree,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  ShoppingBag,
+} from "lucide-react";
+
+const NAV_ITEMS = [
+  { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
+  { label: "Products", href: "/admin/products", icon: Package },
+  { label: "Categories", href: "/admin/categories", icon: FolderTree },
+];
 
 export default function MobileNav() {
-  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  const isActive = (href: string) =>
+    href === "/admin"
+      ? pathname === "/admin"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
-    if (!open) return;
+    if (!profileOpen) return;
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
+    function handlePointerDown(event: MouseEvent | TouchEvent) {
+      if (!profileRef.current?.contains(event.target as Node)) {
+        setProfileOpen(false);
       }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen]);
 
   return (
     <>
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-surface border-b border-border px-4 py-3">
-        <Link
-          href="/admin"
-          className="bg-surface border border-border rounded-xl px-2.5 py-1.5 inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-        >
+      <header className="lg:hidden relative z-30 flex items-center justify-between bg-surface px-4 py-3">
+        <Link href="/admin" className="inline-flex h-10 items-center">
           <Image
             src="/kuyeni.png"
             alt="KUYENI logo"
-            width={118}
-            height={32}
-            className="h-6 w-auto object-contain"
-            priority
+            width={132}
+            height={34}
+            className="h-full w-auto object-contain"
           />
         </Link>
 
-        <button
-          type="button"
-          aria-label="Open menu"
-          aria-expanded={open}
-          onClick={() => setOpen(true)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-surface border border-border text-text-primary hover:bg-bg-secondary transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div ref={profileRef} className="relative">
+          <button
+            type="button"
+            aria-label="Open profile menu"
+            aria-haspopup="menu"
+            aria-expanded={profileOpen}
+            onClick={() => setProfileOpen((prev) => !prev)}
+            className="relative block h-11 w-11 text-white font-bold text-base cursor-pointer overflow-hidden rounded-full border border-border bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+          >
+            KY
+          </button>
+
+          <AnimatePresence>
+            {profileOpen && (
+              <motion.div
+                role="menu"
+                initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                transition={{ duration: 0.15 }}
+                className="absolute right-0 top-full mt-2 w-44 origin-top-right rounded-2xl border border-border bg-surface p-1.5 shadow-sm"
+              >
+                <Link
+                  href="/admin/login"
+                  role="menuitem"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Log out
+                </Link>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </header>
 
-      <AnimatePresence>
-        {open ? (
-          <div className="lg:hidden fixed inset-0 z-50 flex">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-              onClick={() => setOpen(false)}
-              className="fixed inset-0 bg-text-primary/35 backdrop-blur-xs"
-            />
+      <nav
+        aria-label="Admin mobile navigation"
+        className="lg:hidden fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-4 rounded-full border border-border bg-surface/90 p-1.5 shadow-sm backdrop-blur-md"
+      >
+        {NAV_ITEMS.map((item) => {
+          const active = isActive(item.href);
+          const Icon = item.icon;
 
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Admin menu drawer"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-surface shadow-xl"
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-label={item.label}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex flex-col items-center gap-0.5 rounded-full py-3 text-[10px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary ${
+                active
+                  ? "text-white"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
             >
-              <div className="flex items-center justify-end px-4 pt-3">
-                <button
-                  type="button"
-                  aria-label="Close menu"
-                  onClick={() => setOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-bg-secondary text-text-primary hover:bg-bg-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto">
-                <Sidebar onNavigate={() => setOpen(false)} />
-              </div>
-            </motion.div>
-          </div>
-        ) : null}
-      </AnimatePresence>
+              {active && (
+                <motion.span
+                  layoutId="admin-mobile-tab-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-accent"
+                />
+              )}
+              <Icon className="relative z-10 h-4 w-4" />
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

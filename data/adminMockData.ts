@@ -2,6 +2,7 @@ import {
   CATEGORIES,
   PRODUCTS,
   STORE_INFO,
+  getProductById,
   type CategoryItem,
   type ProductItem,
 } from "../data/storeData";
@@ -18,6 +19,7 @@ export interface AdminOrder {
   address: string;
   productId: string;
   productName: string;
+  productImage: string;
   categoryId: string;
   categoryName: string;
   quantity: number;
@@ -34,6 +36,7 @@ export interface AdminProduct extends ProductItem {
 export interface TopProductMetric {
   productId: string;
   productName: string;
+  productImage: string;
   categoryName: string;
   orderCount: number;
   unitsSold: number;
@@ -43,6 +46,7 @@ export interface TopProductMetric {
 export interface CategoryOrderMetric {
   categoryId: string;
   categoryName: string;
+  categoryImage: string;
   orderCount: number;
   sharePercent: number;
 }
@@ -58,6 +62,18 @@ export interface DashboardSummary {
   recentOrders: AdminOrder[];
   totalProductsCount: number;
   hiddenProductsCount: number;
+}
+
+const FALLBACK_IMAGE = CATEGORIES[0]?.image ?? "";
+
+function resolveProductImage(productId: string): string {
+  return getProductById(productId)?.image ?? FALLBACK_IMAGE;
+}
+
+function resolveCategoryImage(categoryId: string): string {
+  return (
+    CATEGORIES.find((cat) => cat.id === categoryId)?.image ?? FALLBACK_IMAGE
+  );
 }
 
 export const INITIAL_ADMIN_CATEGORIES: CategoryItem[] = CATEGORIES.map(
@@ -82,6 +98,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "14 Tombia Extension, GRA Phase 2, Port Harcourt",
     productId: "pro-extract-blender",
     productName: "ProExtract Heavy-Duty Blender",
+    productImage: resolveProductImage("pro-extract-blender"),
     categoryId: "luxe-home-living",
     categoryName: "Luxe Home & Living",
     quantity: 1,
@@ -100,6 +117,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "8 Woji Road, New GRA, Port Harcourt",
     productId: "aerostride-knit-sneakers",
     productName: "AeroStride Breathable Sneakers",
+    productImage: resolveProductImage("aerostride-knit-sneakers"),
     categoryId: "kicks",
     categoryName: "Kicks",
     quantity: 2,
@@ -118,6 +136,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "22 Stadium Road, Rumuomasi, Port Harcourt",
     productId: "chronos-classic-watch",
     productName: "Chronos Classic Steel Wristwatch",
+    productImage: resolveProductImage("chronos-classic-watch"),
     categoryId: "accessories",
     categoryName: "Accessories",
     quantity: 1,
@@ -136,6 +155,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "5 Trans Amadi Industrial Layout, Port Harcourt",
     productId: "driveguard-dual-dashcam",
     productName: "DriveGuard 1080p Dual Dash Cam",
+    productImage: resolveProductImage("driveguard-dual-dashcam"),
     categoryId: "car-tech",
     categoryName: "Car Tech",
     quantity: 1,
@@ -154,6 +174,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "19 Peter Odili Road, Trans Amadi, Port Harcourt",
     productId: "velocity-running-sneakers",
     productName: "Velocity Cushion Running Shoes",
+    productImage: resolveProductImage("velocity-running-sneakers"),
     categoryId: "kicks",
     categoryName: "Kicks",
     quantity: 1,
@@ -172,6 +193,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "31 Rumuola Link Road, Rumuola, Port Harcourt",
     productId: "chronos-classic-watch",
     productName: "Chronos Classic Steel Wristwatch",
+    productImage: resolveProductImage("chronos-classic-watch"),
     categoryId: "accessories",
     categoryName: "Accessories",
     quantity: 2,
@@ -190,6 +212,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "11 Ada George Road, Port Harcourt",
     productId: "pro-extract-blender",
     productName: "ProExtract Heavy-Duty Blender",
+    productImage: resolveProductImage("pro-extract-blender"),
     categoryId: "luxe-home-living",
     categoryName: "Luxe Home & Living",
     quantity: 1,
@@ -208,6 +231,7 @@ export const MOCK_ORDERS: AdminOrder[] = [
     address: "27 Olu Obasanjo Way, Port Harcourt",
     productId: "voyage-ai-pocket-translator",
     productName: "Voyage Offline Voice Translator & Hub",
+    productImage: resolveProductImage("voyage-ai-pocket-translator"),
     categoryId: "travel-essentials",
     categoryName: "Travel Essentials",
     quantity: 1,
@@ -265,6 +289,8 @@ export function getTopProductsByOrders(
       map.set(order.productId, {
         productId: order.productId,
         productName: order.productName,
+        productImage:
+          order.productImage || resolveProductImage(order.productId),
         categoryName: order.categoryName,
         orderCount: 1,
         unitsSold: order.quantity,
@@ -297,6 +323,7 @@ export function getOrdersPerCategory(
       return {
         categoryId: category.id,
         categoryName: category.name,
+        categoryImage: category.image || resolveCategoryImage(category.id),
         orderCount,
         sharePercent,
       };
@@ -304,7 +331,7 @@ export function getOrdersPerCategory(
     .sort((a, b) => b.orderCount - a.orderCount);
 }
 
-export function getRecentOrders(orders: AdminOrder[], limit = 5): AdminOrder[] {
+export function getRecentOrders(orders: AdminOrder[], limit = 6): AdminOrder[] {
   return [...orders]
     .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
     .slice(0, limit);
@@ -337,7 +364,7 @@ export function buildDashboardSummary(
     depositsCollected: getDepositsCollected(orders),
     topProducts: getTopProductsByOrders(orders),
     ordersPerCategory: getOrdersPerCategory(orders, categories),
-    recentOrders: getRecentOrders(orders, 5),
+    recentOrders: getRecentOrders(orders, 6),
     totalProductsCount: visibility.total,
     hiddenProductsCount: visibility.hidden,
   };

@@ -49,7 +49,9 @@ export function TopProductsChart({
     <Card>
       <CardHeader>
         <CardTitle>Products by category</CardTitle>
-        <CardDescription>Total products in each category</CardDescription>
+        <CardDescription className="text-xs">
+          Total products in each category
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -76,12 +78,11 @@ export function TopProductsChart({
           </BarChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
-        <div className="flex gap-2 leading-none font-medium">
+      <CardFooter className="flex-col bg-linear-to-bl from-accent/8 via-transparent to-accent/5  items-start gap-2 text-sm">
+        <div className="flex gap-2 leading-none font-medium font-sans">
           {products.length} products across {categories.length} categories{" "}
-          <TrendingUp className="h-4 w-4" />
         </div>
-        <div className="leading-none text-muted-foreground">
+        <div className="leading-none text-muted-foreground text-xs">
           Includes products currently hidden from shoppers
         </div>
       </CardFooter>
