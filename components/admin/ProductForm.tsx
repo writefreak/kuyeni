@@ -1,23 +1,63 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import type { CategoryItem } from "../../data/storeData";
+import { formatNaira } from "../../data/storeData";
 import {
   calculateBalanceAmount,
   calculateDepositAmount,
   type AdminProduct,
 } from "../../data/adminMockData";
-import { formatNaira } from "../../data/storeData";
 import Button from "./Button";
-import FormField from "./FormField";
 import ImageUploader from "./ImageUploader";
+import ListField from "./list-field";
 
 interface ProductFormProps {
   categories: CategoryItem[];
   product?: AdminProduct;
   submitLabel: string;
 }
+
+const inputClass =
+  "h-11 w-full rounded-xl border border-border bg-bg-primary px-3.5 text-xs md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
+
+const cardClass =
+  "rounded-2xl border border-border bg-surface p-5 sm:p-6 space-y-5";
+
+const listConfigs = [
+  {
+    key: "whatsInTheBox",
+    label: "What comes with it",
+    hint: "Bullet list on storefront",
+    placeholder: "e.g. 1 x Blender jar",
+    addLabel: "Add item",
+  },
+  {
+    key: "careNotes",
+    label: "Care and delivery notes",
+    hint: "Bullet list on storefront",
+    placeholder: "e.g. Keep away from water",
+    addLabel: "Add note",
+  },
+  {
+    key: "howToUse",
+    label: "How to use",
+    hint: "Step-by-step bullets",
+    placeholder: "e.g. Fill the jar with ice and liquid",
+    addLabel: "Add step",
+  },
+] as const;
+
+const switchConfigs = [
+  { key: "inStock", label: "In stock", sub: "Available to order" },
+  { key: "isTrending", label: "Trending", sub: "Show in trending sections" },
+  { key: "isHidden", label: "Hide product", sub: "Keep off storefront" },
+] as const;
+
+type ListKey = (typeof listConfigs)[number]["key"];
+type SwitchKey = (typeof switchConfigs)[number]["key"];
 
 export default function ProductForm({
   categories,
@@ -26,160 +66,383 @@ export default function ProductForm({
 }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [categoryId, setCategoryId] = useState(
-    product?.categoryId ?? (categories[0]?.id ?? ""),
+    product?.categoryId ?? categories[0]?.id ?? "",
   );
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryRef = useRef<HTMLDivElement>(null);
+
+  const [badge, setBadge] = useState(product?.badge ?? "");
+  const [videoUrl, setVideoUrl] = useState(product?.videoUrl ?? "");
   const [description, setDescription] = useState(
     product?.description ?? product?.summary ?? "",
   );
   const [priceInput, setPriceInput] = useState(
     product ? String(product.price) : "",
   );
-  const [isHidden, setIsHidden] = useState(product?.isHidden ?? false);
+  const [optionsLabel, setOptionsLabel] = useState(product?.optionsLabel ?? "");
+  const [options, setOptions] = useState<string[]>(product?.options ?? []);
+  const [lists, setLists] = useState<Record<ListKey, string[]>>({
+    whatsInTheBox: product?.whatsInTheBox ?? [],
+    careNotes: product?.careNotes ?? [],
+    howToUse: product?.howToUse ?? [],
+  });
+  const [flags, setFlags] = useState<Record<SwitchKey, boolean>>({
+    inStock: product?.inStock ?? true,
+    isTrending: product?.isTrending ?? false,
+    isHidden: product?.isHidden ?? false,
+  });
 
-  const numericPrice = Number(priceInput);
+  useEffect(() => {
+    if (!categoryOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (!categoryRef.current?.contains(e.target as Node))
+        setCategoryOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCategoryOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [categoryOpen]);
+
+  const selectedCategory = categories.find((c) => c.id === categoryId);
+  const numericPrice = Number(priceInput) || 0;
   const depositPreview = calculateDepositAmount(numericPrice);
   const balancePreview = calculateBalanceAmount(numericPrice);
 
   const initialGallery = product
-    ? product.images && product.images.length > 0
+    ? product.images?.length
       ? product.images
       : [product.image]
     : [];
 
   return (
-    <form
-      action="#"
-      className="rounded-3xl bg-surface border border-border p-5 sm:p-8 space-y-6"
-    >
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <FormField
-          id="product-name"
-          label="Product name"
-          type="text"
-          name="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Enter product name"
-          required
-        />
+    <form action="#" className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-6 items-start">
+        {/* Left Column: Main Content */}
+        <div className="lg:col-span-8 space-y-6">
+          <section className={cardClass}>
+            <h2 className="text-base font-bold font-heading text-text-primary">
+              Product details
+            </h2>
 
-        <div className="space-y-1.5">
-          <label
-            htmlFor="product-category"
-            className="block text-sm font-medium text-text-primary"
-          >
-            Category
-          </label>
-          <select
-            id="product-category"
-            name="categoryId"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full rounded-2xl border border-border bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary transition-colors focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/20"
-          >
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="product-name"
+                  className="block text-sm font-medium text-text-primary"
+                >
+                  Product name
+                </label>
+                <input
+                  id="product-name"
+                  type="text"
+                  name="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter product name"
+                  required
+                  className={inputClass}
+                />
+              </div>
+
+              <div ref={categoryRef} className="space-y-1.5">
+                <span className="block text-sm font-medium text-text-primary">
+                  Category
+                </span>
+                <div className="relative">
+                  <button
+                    id="product-category"
+                    type="button"
+                    aria-haspopup="listbox"
+                    aria-expanded={categoryOpen}
+                    onClick={() => setCategoryOpen((prev) => !prev)}
+                    className={`${inputClass} flex items-center justify-between text-left cursor-pointer`}
+                  >
+                    <span className="truncate text-xs md:text-sm">
+                      {selectedCategory?.name}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-text-secondary transition-transform ${
+                        categoryOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {categoryOpen && (
+                    <ul
+                      role="listbox"
+                      className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden rounded-xl border border-border bg-surface p-1 shadow-lg"
+                    >
+                      {categories.map((cat) => {
+                        const isSelected = cat.id === categoryId;
+                        return (
+                          <li
+                            key={cat.id}
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setCategoryId(cat.id);
+                              setCategoryOpen(false);
+                            }}
+                            className={`cursor-pointer rounded-lg px-3 py-2 text-xs md:text-sm transition-colors ${
+                              isSelected
+                                ? "bg-bg-secondary font-semibold text-text-primary"
+                                : "text-text-secondary hover:bg-bg-secondary hover:text-text-primary"
+                            }`}
+                          >
+                            {cat.name}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="product-description"
+                className="block text-sm font-medium text-text-primary"
+              >
+                Description
+              </label>
+              <textarea
+                id="product-description"
+                name="description"
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Write a clear description for this product."
+                className={`${inputClass} h-auto min-h-28 resize-y py-3 leading-relaxed`}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="product-badge"
+                  className="block text-sm font-medium text-text-primary"
+                >
+                  Badge{" "}
+                  <span className="font-normal text-text-secondary">
+                    (optional)
+                  </span>
+                </label>
+                <input
+                  id="product-badge"
+                  type="text"
+                  name="badge"
+                  value={badge}
+                  onChange={(e) => setBadge(e.target.value)}
+                  placeholder="e.g. Best Seller"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="product-video"
+                  className="block text-sm font-medium text-text-primary"
+                >
+                  Video link{" "}
+                  <span className="font-normal text-text-secondary">
+                    (optional)
+                  </span>
+                </label>
+                <input
+                  id="product-video"
+                  type="url"
+                  name="videoUrl"
+                  value={videoUrl}
+                  onChange={(e) => setVideoUrl(e.target.value)}
+                  placeholder="https://"
+                  className={inputClass}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* <section className={cardClass}>
+            <h2 className="text-base font-bold font-heading text-text-primary">
+              Options
+            </h2>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="product-options-label"
+                className="block text-sm font-medium text-text-primary"
+              >
+                Options label
+              </label>
+              <input
+                id="product-options-label"
+                type="text"
+                name="optionsLabel"
+                value={optionsLabel}
+                onChange={(e) => setOptionsLabel(e.target.value)}
+                placeholder="e.g. Color, Size, Finish"
+                className={inputClass}
+              />
+            </div>
+
+            <ListField
+              id="product-options"
+              label="Option choices"
+              hint="Press Enter to add next"
+              placeholder="e.g. Matte Black"
+              addLabel="Add option"
+              items={options}
+              onChange={setOptions}
+            />
+          </section> */}
+
+          <section className={cardClass}>
+            <div>
+              <h2 className="text-base font-bold font-heading text-text-primary">
+                Box contents, care & usage
+              </h2>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Contents of the product to be displayed
+              </p>
+            </div>
+
+            <div className="divide-y divide-border">
+              {listConfigs.map((cfg) => (
+                <div key={cfg.key} className="py-4 first:pt-0 last:pb-0">
+                  <ListField
+                    id={`product-${cfg.key}`}
+                    label={cfg.label}
+                    hint={cfg.hint}
+                    placeholder={cfg.placeholder}
+                    addLabel={cfg.addLabel}
+                    items={lists[cfg.key]}
+                    onChange={(items: any) =>
+                      setLists((prev) => ({ ...prev, [cfg.key]: items }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Right Column: Pricing, Media & Status */}
+        <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
+          <section className={cardClass}>
+            <h2 className="text-base font-bold font-heading text-text-primary">
+              Pricing
+            </h2>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="product-price"
+                className="block text-sm font-medium text-text-primary"
+              >
+                Price
+              </label>
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-medium text-text-secondary">
+                  ₦
+                </span>
+                <input
+                  id="product-price"
+                  type="number"
+                  name="price"
+                  min={0}
+                  step="any"
+                  value={priceInput}
+                  onChange={(e) => setPriceInput(e.target.value)}
+                  placeholder="0"
+                  required
+                  className={`${inputClass} pl-8`}
+                />
+              </div>
+            </div>
+
+            {/* <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-bg-secondary p-3.5">
+              <div>
+                <span className="block text-[11px] font-medium text-text-secondary">
+                  30% deposit
+                </span>
+                <span className="mt-0.5 block text-sm font-bold text-text-primary font-heading">
+                  {formatNaira(depositPreview)}
+                </span>
+              </div>
+              <div className="border-l border-border pl-3">
+                <span className="block text-[11px] font-medium text-text-secondary">
+                  70% on delivery
+                </span>
+                <span className="mt-0.5 block text-sm font-bold text-text-primary font-heading">
+                  {formatNaira(balancePreview)}
+                </span>
+              </div>
+            </div> */}
+          </section>
+
+          <section className={cardClass}>
+            <h2 className="text-base font-bold font-heading text-text-primary">
+              Product pictures
+            </h2>
+            <ImageUploader initialImages={initialGallery} />
+          </section>
+
+          <section className={cardClass}>
+            <h2 className="text-base font-bold font-heading text-text-primary">
+              Visibility
+            </h2>
+
+            <div className="divide-y divide-border">
+              {switchConfigs.map(({ key, label, sub }) => (
+                <div
+                  key={key}
+                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                >
+                  <label htmlFor={`${key}-switch`} className="cursor-pointer">
+                    <span className="block text-sm font-medium text-text-primary">
+                      {label}
+                    </span>
+                    <span className="block text-xs text-text-secondary">
+                      {sub}
+                    </span>
+                  </label>
+                  <button
+                    id={`${key}-switch`}
+                    type="button"
+                    role="switch"
+                    aria-checked={flags[key]}
+                    onClick={() =>
+                      setFlags((prev) => ({ ...prev, [key]: !prev[key] }))
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
+                      flags[key]
+                        ? "bg-accent border-accent"
+                        : "bg-bg-secondary border-border"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 rounded-full bg-white transition-transform ${
+                        flags[key] ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="product-description"
-          className="block text-sm font-medium text-text-primary"
-        >
-          Description
-        </label>
-        <textarea
-          id="product-description"
-          name="description"
-          rows={4}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Write a clear description for this product."
-          className="w-full rounded-2xl border border-border bg-bg-primary px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-muted transition-colors focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/20"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
-        <FormField
-          id="product-price"
-          label="Price"
-          type="number"
-          name="price"
-          min={0}
-          step="any"
-          prefix="₦"
-          value={priceInput}
-          onChange={(e) => setPriceInput(e.target.value)}
-          placeholder="0"
-          required
-        />
-
-        <div className="rounded-2xl bg-bg-secondary border border-border p-4">
-          <span className="block text-xs font-medium text-text-secondary">
-            30% deposit (display only)
-          </span>
-          <span className="mt-1 block text-lg font-bold text-text-primary font-heading">
-            {formatNaira(depositPreview)}
-          </span>
-        </div>
-
-        <div className="rounded-2xl bg-bg-secondary border border-border p-4">
-          <span className="block text-xs font-medium text-text-secondary">
-            70% balance on delivery (display only)
-          </span>
-          <span className="mt-1 block text-lg font-bold text-text-primary font-heading">
-            {formatNaira(balancePreview)}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-2xl bg-bg-secondary border border-border p-4 flex items-center justify-between gap-4">
-        <div>
-          <label
-            htmlFor="hide-product-switch"
-            className="text-sm font-semibold text-text-primary block cursor-pointer"
-          >
-            Hide product
-          </label>
-          <p className="text-xs text-text-secondary">
-            When enabled, this product is hidden from public catalog listings.
-          </p>
-        </div>
-
-        <button
-          id="hide-product-switch"
-          type="button"
-          role="switch"
-          aria-checked={isHidden}
-          onClick={() => setIsHidden((prev) => !prev)}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary ${
-            isHidden
-              ? "bg-accent border-accent"
-              : "bg-surface border-border"
-          }`}
-        >
-          <span
-            className={`inline-block h-5 w-5 rounded-full bg-white border border-border transition-transform ${
-              isHidden ? "translate-x-6" : "translate-x-1"
-            }`}
-          />
-        </button>
-      </div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-medium text-text-primary">Product pictures</p>
-        <ImageUploader initialImages={initialGallery} />
-      </div>
-
-      <div className="pt-4 border-t border-border flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+      {/* Action Footer */}
+      <div className="flex flex-row items-center gap-2 md:gap-3">
         <Link
           href="/admin/products"
-          className="inline-flex items-center justify-center rounded-2xl border border-border bg-surface hover:bg-bg-secondary px-4 py-2.5 text-sm font-semibold text-text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+          className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-5 text-sm font-semibold text-text-primary transition-colors"
         >
           Cancel
         </Link>

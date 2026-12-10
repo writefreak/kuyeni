@@ -43,7 +43,7 @@ export default function MobileHero() {
       className="border border-gray-50 bg-white pt-32 pb-24 md:hidden"
     >
       <div className="mx-auto w-full max-w-md px-4">
-        <motion.p
+        {/* <motion.p
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
@@ -52,7 +52,7 @@ export default function MobileHero() {
           <span className="rounded-full bg-accent/15 p-1.5 px-2.5">
             Making Lifestyle an Aura
           </span>
-        </motion.p>
+        </motion.p> */}
 
         <motion.h1
           initial={{ opacity: 0, y: 16 }}

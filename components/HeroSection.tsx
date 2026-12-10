@@ -130,7 +130,7 @@ export default function HeroSection() {
           style={{ y: contentY }}
           className="relative z-20 flex-1 flex flex-col justify-end md:block w-full max-w-6xl mx-auto px-5 sm:px-8 md:px-12 pb-0 md:py-6 pt-20 sm:pt-24 md:pt-32 2xl:pt-48 transform-gpu backface-hidden"
         >
-          <motion.p
+          {/* <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
@@ -143,7 +143,7 @@ export default function HeroSection() {
             <span className="bg-accent/15 p-2 px-3 rounded-full font-medium border-accent">
               Making Lifestyle an Aura
             </span>
-          </motion.p>
+          </motion.p> */}
           <motion.div
             initial={{ opacity: 0, y: 44, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

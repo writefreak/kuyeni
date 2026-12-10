@@ -16,6 +16,7 @@ export interface ProductItem {
   name: string;
   category: string;
   categoryId: string;
+  videoUrl?: string;
   price: number;
   summary: string;
   description?: string;
