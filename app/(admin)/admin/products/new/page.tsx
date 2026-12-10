@@ -8,7 +8,7 @@ export default function NewProductPage() {
     <AdminShell>
       <PageHeader
         title="Add product"
-        description="Create a new product entry with pricing, deposit preview, visibility setting, and local image previews."
+        description="Create a new product entry with pricing and visibility setting"
       />
 
       <ProductForm

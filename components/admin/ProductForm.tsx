@@ -439,14 +439,19 @@ export default function ProductForm({
       </div>
 
       {/* Action Footer */}
-      <div className="flex flex-row items-center gap-2 md:gap-3">
+      <div className="flex flex-row items-center md:justify-start justify-end gap-2 md:gap-3 pb-20 ">
         <Link
           href="/admin/products"
-          className="inline-flex h-11 items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-5 text-sm font-semibold text-text-primary transition-colors"
+          className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-text-primary transition-colors"
         >
           Cancel
         </Link>
-        <Button type="submit">{submitLabel}</Button>
+        <button
+          className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-accent hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-white transition-colors"
+          type="submit"
+        >
+          {submitLabel}
+        </button>
       </div>
     </form>
   );
