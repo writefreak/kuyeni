@@ -1,9 +1,13 @@
 import AdminShell from "../../../../components/admin/AdminShell";
 import CategoriesManager from "../../../../components/admin/CategoriesManager";
 import PageHeader from "../../../../components/admin/PageHeader";
-import { INITIAL_ADMIN_CATEGORIES } from "../../../../data/adminMockData";
+import { getCategories } from "../../../../lib/db/queries";
 
-export default function AdminCategoriesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminCategoriesPage() {
+  const initialCategories = await getCategories();
+
   return (
     <AdminShell>
       <PageHeader
@@ -11,7 +15,7 @@ export default function AdminCategoriesPage() {
         description="Add new categories, rename existing categories inline, or remove categories with confirmation."
       />
 
-      <CategoriesManager initialCategories={INITIAL_ADMIN_CATEGORIES} />
+      <CategoriesManager initialCategories={initialCategories} />
     </AdminShell>
   );
 }

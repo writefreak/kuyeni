@@ -1,14 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ImagePlus, Pencil, Plus, Trash2, X } from "lucide-react";
-import type { CategoryItem } from "../../data/storeData";
+import { useRouter } from "next/navigation";
+import {
+  Check,
+  ImagePlus,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  createCategory,
+  deleteCategory,
+  uploadImageAction,
+} from "../../app/(admin)/admin/actions";
+import type { StoredFile } from "../../lib/db/storage";
+import { UNCATEGORIZED_ID, type AdminCategory } from "../../lib/db/types";
 import Button from "./Button";
 import EmptyState from "./EmptyState";
 import ConfirmDialog from "./ConfirmDialog";
+import Toast, { useToast } from "./toast";
 
 interface CategoriesManagerProps {
-  initialCategories: CategoryItem[];
+  initialCategories: AdminCategory[];
 }
 
 const inputClass =
@@ -17,33 +33,36 @@ const inputClass =
 export default function CategoriesManager({
   initialCategories,
 }: CategoriesManagerProps) {
+  const router = useRouter();
+  const { toast, showToast, dismissToast } = useToast();
+
   const [categories, setCategories] =
-    useState<CategoryItem[]>(initialCategories);
+    useState<AdminCategory[]>(initialCategories);
 
-  // Pull fallback images from existing storeData categories
-  const storeFallbackImages = initialCategories
-    .map((item) => item.image)
-    .filter((img): img is string => Boolean(img));
-
-  function getFallbackImage(index = 0): string {
-    if (storeFallbackImages.length === 0) return "";
-    return storeFallbackImages[index % storeFallbackImages.length];
-  }
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
 
   // Create form state
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Inline card edit state
+  // Inline card edit state (local state only in this step)
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editImage, setEditImage] = useState("");
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
-  const [pendingDelete, setPendingDelete] = useState<CategoryItem | null>(null);
+  // Delete confirmation state
+  const [pendingDelete, setPendingDelete] = useState<AdminCategory | null>(
+    null,
+  );
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -61,6 +80,7 @@ export default function CategoriesManager({
     const previewUrl = URL.createObjectURL(file);
     if (mode === "create") {
       if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+      setPendingCoverFile(file);
       setImagePreview(previewUrl);
     } else {
       if (editImage.startsWith("blob:")) URL.revokeObjectURL(editImage);
@@ -71,39 +91,60 @@ export default function CategoriesManager({
 
   function clearCreateImage() {
     if (imagePreview?.startsWith("blob:")) URL.revokeObjectURL(imagePreview);
+    setPendingCoverFile(null);
     setImagePreview(null);
   }
 
-  function handleAddCategory(event: React.FormEvent<HTMLFormElement>) {
+  async function handleAddCategory(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (creating) return;
+
     const trimmedName = name.trim();
     if (!trimmedName) return;
 
-    const trimmedDesc = description.trim();
-    const slug = trimmedName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    setCreating(true);
+    try {
+      let uploadedImage: StoredFile | null = null;
 
-    const created: CategoryItem = {
-      id: `${slug || "category"}-${Date.now()}`,
-      name: trimmedName,
-      itemsSummary: trimmedDesc || "New store category",
-      productCount: 0,
-      image: imagePreview || getFallbackImage(categories.length),
-    };
+      if (pendingCoverFile) {
+        const formData = new FormData();
+        formData.append("bucket", "category-images");
+        formData.append("file", pendingCoverFile);
 
-    setCategories((prev) => [created, ...prev]);
-    setName("");
-    setDescription("");
-    setImagePreview(null);
+        const uploadResult = await uploadImageAction(formData);
+        if (!uploadResult.ok) {
+          showToast("error", uploadResult.error);
+          return;
+        }
+        uploadedImage = uploadResult.data;
+      }
+
+      const result = await createCategory({
+        name: trimmedName,
+        summary: description.trim(),
+        image: uploadedImage,
+      });
+
+      if (!result.ok) {
+        showToast("error", result.error);
+        return;
+      }
+
+      showToast("success", "Category created");
+      setName("");
+      setDescription("");
+      clearCreateImage();
+      router.refresh();
+    } finally {
+      setCreating(false);
+    }
   }
 
-  function startEdit(category: CategoryItem) {
+  function startEdit(category: AdminCategory) {
     setEditingId(category.id);
     setEditName(category.name);
-    setEditDescription(category.itemsSummary);
-    setEditImage(category.image || getFallbackImage());
+    setEditDescription(category.summary ?? "");
+    setEditImage(category.image ?? "");
   }
 
   function cancelEdit() {
@@ -114,7 +155,7 @@ export default function CategoriesManager({
     setEditImage("");
   }
 
-  function saveEdit(id: string, index: number) {
+  function saveEdit(id: string) {
     const trimmedName = editName.trim();
     if (!trimmedName) return;
 
@@ -124,8 +165,8 @@ export default function CategoriesManager({
           ? {
               ...item,
               name: trimmedName,
-              itemsSummary: editDescription.trim() || "Store category",
-              image: editImage || item.image || getFallbackImage(index),
+              summary: editDescription.trim() || null,
+              image: editImage || item.image,
             }
           : item,
       ),
@@ -136,12 +177,32 @@ export default function CategoriesManager({
     setEditImage("");
   }
 
-  function handleConfirmDelete() {
-    if (!pendingDelete) return;
-    setCategories((prev) =>
-      prev.filter((item) => item.id !== pendingDelete.id),
-    );
-    setPendingDelete(null);
+  async function handleConfirmDelete() {
+    if (!pendingDelete || deleting) return;
+
+    setDeleting(true);
+    try {
+      const result = await deleteCategory(pendingDelete.id);
+      setPendingDelete(null);
+
+      if (!result.ok) {
+        showToast("error", result.error);
+        return;
+      }
+
+      showToast("success", "Category deleted");
+      router.refresh();
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function getDeleteDescription(category: AdminCategory): string {
+    if (category.productCount > 0) {
+      const noun = category.productCount === 1 ? "product" : "products";
+      return `"${category.name}" has ${category.productCount} ${noun}. They will move to Uncategorized. This cannot be undone.`;
+    }
+    return `Remove "${category.name}"? This cannot be undone.`;
   }
 
   return (
@@ -156,8 +217,7 @@ export default function CategoriesManager({
             Add new category
           </h2>
           <p className="text-xs text-text-secondary">
-            Upload a cover image or leave blank to use an existing store
-            category cover.
+            Upload a cover image or leave blank to create without a cover image.
           </p>
         </div>
 
@@ -182,16 +242,18 @@ export default function CategoriesManager({
                 <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <button
                     type="button"
+                    disabled={creating}
                     onClick={() => fileInputRef.current?.click()}
-                    className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm cursor-pointer"
+                    className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     Replace
                   </button>
                   <button
                     type="button"
+                    disabled={creating}
                     onClick={clearCreateImage}
                     aria-label="Remove uploaded image"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-text-primary shadow-sm cursor-pointer"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-text-primary shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -200,8 +262,9 @@ export default function CategoriesManager({
             ) : (
               <button
                 type="button"
+                disabled={creating}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex aspect-6/5 sm:aspect-3/2 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-bg-primary px-4 text-center transition-colors hover:border-text-secondary hover:bg-bg-secondary/60 cursor-pointer"
+                className="flex aspect-6/5 sm:aspect-3/2 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-bg-primary px-4 text-center transition-colors hover:border-text-secondary hover:bg-bg-secondary/60 cursor-pointer disabled:opacity-50"
               >
                 <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-text-secondary">
                   <ImagePlus className="h-5 w-5" />
@@ -231,6 +294,7 @@ export default function CategoriesManager({
                 id="new-category-name"
                 type="text"
                 value={name}
+                disabled={creating}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Smart Home & Audio"
                 required
@@ -255,6 +319,7 @@ export default function CategoriesManager({
                 type="text"
                 maxLength={100}
                 value={description}
+                disabled={creating}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g. Speakers, smart plugs, and everyday tech"
                 className={inputClass}
@@ -262,9 +327,18 @@ export default function CategoriesManager({
             </div>
 
             <div className="pt-1 flex justify-end">
-              <Button type="submit">
-                <Plus className="h-4 w-4" />
-                <span>Add category</span>
+              <Button type="submit" disabled={creating}>
+                {creating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Adding...</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    <span>Add category</span>
+                  </>
+                )}
               </Button>
             </div>
           </div>
@@ -279,11 +353,11 @@ export default function CategoriesManager({
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-3">
-          {categories.map((category, index) => {
+          {categories.map((category) => {
             const isEditing = editingId === category.id;
             const displayImage = isEditing
-              ? editImage || category.image || getFallbackImage(index)
-              : category.image || getFallbackImage(index);
+              ? editImage || category.image || ""
+              : category.image || "";
 
             return (
               <article
@@ -347,7 +421,7 @@ export default function CategoriesManager({
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
-                              saveEdit(category.id, index);
+                              saveEdit(category.id);
                             } else if (e.key === "Escape") {
                               cancelEdit();
                             }
@@ -372,7 +446,7 @@ export default function CategoriesManager({
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
                               e.preventDefault();
-                              saveEdit(category.id, index);
+                              saveEdit(category.id);
                             } else if (e.key === "Escape") {
                               cancelEdit();
                             }
@@ -387,7 +461,7 @@ export default function CategoriesManager({
                         {category.name}
                       </h3>
                       <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
-                        {category.itemsSummary}
+                        {category.summary ?? ""}
                       </p>
                     </>
                   )}
@@ -408,7 +482,7 @@ export default function CategoriesManager({
                       </button>
                       <button
                         type="button"
-                        onClick={() => saveEdit(category.id, index)}
+                        onClick={() => saveEdit(category.id)}
                         aria-label="Save category"
                         className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white transition-colors hover:bg-accent-hover cursor-pointer sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
                       >
@@ -428,15 +502,17 @@ export default function CategoriesManager({
                         <span className="hidden sm:inline">Edit</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setPendingDelete(category)}
-                        aria-label={`Delete ${category.name}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-medium text-white transition-colors hover:bg-red-400 cursor-pointer sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Delete</span>
-                      </button>
+                      {category.id !== UNCATEGORIZED_ID && (
+                        <button
+                          type="button"
+                          onClick={() => setPendingDelete(category)}
+                          aria-label={`Delete ${category.name}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-medium text-white transition-colors hover:bg-red-400 cursor-pointer sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Delete</span>
+                        </button>
+                      )}
                     </>
                   )}
                 </div>
@@ -449,15 +525,15 @@ export default function CategoriesManager({
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Delete category"
-        description={
-          pendingDelete
-            ? `Are you sure you want to remove "${pendingDelete.name}" from the preview category list?`
-            : ""
-        }
-        confirmLabel="Delete category"
+        description={pendingDelete ? getDeleteDescription(pendingDelete) : ""}
+        confirmLabel={deleting ? "Deleting..." : "Delete category"}
         onConfirm={handleConfirmDelete}
-        onCancel={() => setPendingDelete(null)}
+        onCancel={() => {
+          if (!deleting) setPendingDelete(null);
+        }}
       />
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

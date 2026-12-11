@@ -14,7 +14,9 @@ import Button from "./Button";
 import ImageUploader from "./ImageUploader";
 import ListField from "./list-field";
 import {
+  addProductImage,
   createProduct,
+  updateProduct,
   uploadImageAction,
 } from "../../app/(admin)/admin/actions";
 import { StoredFile } from "../../lib/db/storage";
@@ -120,45 +122,112 @@ export default function ProductForm({
   const [submitting, setSubmitting] = useState(false);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
 
+  // async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  //   e.preventDefault();
+  //   if (submitting) return;
+
+  //   if (pendingImages.length === 0) {
+  //     showToast("error", "Upload at least one image");
+  //     return;
+  //   }
+
+  //   setSubmitting(true);
+  //   try {
+  //     const images: StoredFile[] = [];
+  //     for (const file of pendingImages) {
+  //       const formData = new FormData();
+  //       formData.set("bucket", "product-images");
+  //       formData.set("file", file);
+  //       const uploaded = await uploadImageAction(formData);
+  //       if (!uploaded.ok) throw new Error(uploaded.error);
+  //       images.push(uploaded.data);
+  //     }
+
+  //     const result = await createProduct({
+  //       name,
+  //       categoryId,
+  //       description,
+  //       badge,
+  //       videoUrl,
+  //       price: Number(priceInput),
+  //       inStock: flags.inStock,
+  //       isTrending: flags.isTrending,
+  //       isHidden: flags.isHidden,
+  //       whatsInTheBox: lists.whatsInTheBox,
+  //       careNotes: lists.careNotes,
+  //       howToUse: lists.howToUse,
+  //       images,
+  //     });
+  //     if (!result.ok) throw new Error(result.error);
+
+  //     showToast("success", "Product created");
+  //     setTimeout(() => router.push("/admin/products"), 1200);
+  //   } catch (error) {
+  //     showToast(
+  //       "error",
+  //       error instanceof Error ? error.message : "Something went wrong",
+  //     );
+  //     setSubmitting(false);
+  //   }
+  // }
+  async function uploadFile(file: File): Promise<StoredFile> {
+    const formData = new FormData();
+    formData.set("bucket", "product-images");
+    formData.set("file", file);
+    const uploaded = await uploadImageAction(formData);
+    if (!uploaded.ok) throw new Error(uploaded.error);
+    return uploaded.data;
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
 
-    if (pendingImages.length === 0) {
+    if (!product && pendingImages.length === 0) {
       showToast("error", "Upload at least one image");
       return;
     }
 
+    const fields = {
+      name,
+      categoryId,
+      description,
+      badge,
+      videoUrl,
+      price: Number(priceInput),
+      inStock: flags.inStock,
+      isTrending: flags.isTrending,
+      isHidden: flags.isHidden,
+      whatsInTheBox: lists.whatsInTheBox,
+      careNotes: lists.careNotes,
+      howToUse: lists.howToUse,
+    };
+
     setSubmitting(true);
     try {
-      const images: StoredFile[] = [];
-      for (const file of pendingImages) {
-        const formData = new FormData();
-        formData.set("bucket", "product-images");
-        formData.set("file", file);
-        const uploaded = await uploadImageAction(formData);
-        if (!uploaded.ok) throw new Error(uploaded.error);
-        images.push(uploaded.data);
+      if (product) {
+        const updated = await updateProduct(product.id, fields);
+        if (!updated.ok) throw new Error(updated.error);
+
+        for (const file of pendingImages) {
+          const stored = await uploadFile(file);
+          const added = await addProductImage(product.id, stored);
+          if (!added.ok) throw new Error(added.error);
+        }
+
+        showToast("success", "Product updated");
+      } else {
+        const images: StoredFile[] = [];
+        for (const file of pendingImages) {
+          images.push(await uploadFile(file));
+        }
+
+        const created = await createProduct({ ...fields, images });
+        if (!created.ok) throw new Error(created.error);
+
+        showToast("success", "Product created");
       }
 
-      const result = await createProduct({
-        name,
-        categoryId,
-        description,
-        badge,
-        videoUrl,
-        price: Number(priceInput),
-        inStock: flags.inStock,
-        isTrending: flags.isTrending,
-        isHidden: flags.isHidden,
-        whatsInTheBox: lists.whatsInTheBox,
-        careNotes: lists.careNotes,
-        howToUse: lists.howToUse,
-        images,
-      });
-      if (!result.ok) throw new Error(result.error);
-
-      showToast("success", "Product created");
       setTimeout(() => router.push("/admin/products"), 1200);
     } catch (error) {
       showToast(
@@ -168,7 +237,6 @@ export default function ProductForm({
       setSubmitting(false);
     }
   }
-
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const numericPrice = Number(priceInput) || 0;
   const depositPreview = calculateDepositAmount(numericPrice);

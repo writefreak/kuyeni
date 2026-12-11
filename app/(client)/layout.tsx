@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://kuyeni.vercel.app"),
   title: "KUYENI | Premium Everyday Products with Fast Delivery",
   description:
-    "Shop verified tech essentials, smart living gear, car gadgets, wellness aids, apparel, kicks, and kids toys on KUYENI.COM. Pay 30% to confirm your order and 70% on delivery.",
+    "Shop verified tech essentials, smart living gear, car gadgets, wellness aids, apparel, kicks, and kids toys on KUYENI.COM.",
   openGraph: {
     title: "KUYENI.COM | Everyday Essentials Delivered to Your Door",
     description:
-      "Browse curated categories across tech, home, auto, wellness, and lifestyle. Order in seconds with 30% commitment deposit.",
+      "Browse curated categories across tech, home, auto, wellness, and lifestyle from KUYENI",
     url: "/",
     siteName: "KUYENI",
     type: "website",

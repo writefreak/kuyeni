@@ -4,6 +4,16 @@ export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string };
 
+export type AdminCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  summary: string | null;
+  image: string | null;
+  storagePath: string | null;
+  productCount: number;
+};
+
 export type CategoryRow = {
   id: string;
   name: string;
