@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-import type { CategoryItem } from "../../data/storeData";
+import { ChevronDown, Loader2 } from "lucide-react";
+// import type { CategoryItem } from "../../data/storeData";
 import { formatNaira } from "../../data/storeData";
 import {
   calculateBalanceAmount,
@@ -13,13 +13,19 @@ import {
 import Button from "./Button";
 import ImageUploader from "./ImageUploader";
 import ListField from "./list-field";
+import {
+  createProduct,
+  uploadImageAction,
+} from "../../app/(admin)/admin/actions";
+import { StoredFile } from "../../lib/db/storage";
+import { useRouter } from "next/navigation";
+import Toast, { useToast } from "./toast";
 
 interface ProductFormProps {
-  categories: CategoryItem[];
+  categories: { id: string; name: string }[];
   product?: AdminProduct;
   submitLabel: string;
 }
-
 const inputClass =
   "h-11 w-full rounded-xl border border-border bg-bg-primary px-3.5 text-xs md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
 
@@ -109,6 +115,60 @@ export default function ProductForm({
     };
   }, [categoryOpen]);
 
+  const router = useRouter();
+  const { toast, showToast, dismissToast } = useToast();
+  const [submitting, setSubmitting] = useState(false);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submitting) return;
+
+    if (pendingImages.length === 0) {
+      showToast("error", "Upload at least one image");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const images: StoredFile[] = [];
+      for (const file of pendingImages) {
+        const formData = new FormData();
+        formData.set("bucket", "product-images");
+        formData.set("file", file);
+        const uploaded = await uploadImageAction(formData);
+        if (!uploaded.ok) throw new Error(uploaded.error);
+        images.push(uploaded.data);
+      }
+
+      const result = await createProduct({
+        name,
+        categoryId,
+        description,
+        badge,
+        videoUrl,
+        price: Number(priceInput),
+        inStock: flags.inStock,
+        isTrending: flags.isTrending,
+        isHidden: flags.isHidden,
+        whatsInTheBox: lists.whatsInTheBox,
+        careNotes: lists.careNotes,
+        howToUse: lists.howToUse,
+        images,
+      });
+      if (!result.ok) throw new Error(result.error);
+
+      showToast("success", "Product created");
+      setTimeout(() => router.push("/admin/products"), 1200);
+    } catch (error) {
+      showToast(
+        "error",
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+      setSubmitting(false);
+    }
+  }
+
   const selectedCategory = categories.find((c) => c.id === categoryId);
   const numericPrice = Number(priceInput) || 0;
   const depositPreview = calculateDepositAmount(numericPrice);
@@ -121,7 +181,7 @@ export default function ProductForm({
     : [];
 
   return (
-    <form action="#" className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-6 items-start">
         {/* Left Column: Main Content */}
         <div className="lg:col-span-8 space-y-6">
@@ -389,7 +449,10 @@ export default function ProductForm({
             <h2 className="text-base font-bold font-heading text-text-primary">
               Product pictures
             </h2>
-            <ImageUploader initialImages={initialGallery} />
+            <ImageUploader
+              initialImages={initialGallery}
+              onFilesChange={setPendingImages}
+            />
           </section>
 
           <section className={cardClass}>
@@ -438,6 +501,8 @@ export default function ProductForm({
         </div>
       </div>
 
+      {/* {submitError && <p className="text-sm text-red-600">{submitError}</p>} */}
+
       {/* Action Footer */}
       <div className="flex flex-row items-center md:justify-start justify-end gap-2 md:gap-3 pb-20 ">
         <Link
@@ -447,12 +512,16 @@ export default function ProductForm({
           Cancel
         </Link>
         <button
-          className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-accent hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-white transition-colors"
           type="submit"
+          disabled={submitting}
+          aria-busy={submitting}
+          className="inline-flex h-9 md:h-11 items-center justify-center gap-2 rounded-full border border-border bg-accent hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {submitLabel}
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {submitting ? "Saving..." : submitLabel}
         </button>
       </div>
+      <Toast toast={toast} onDismiss={dismissToast} />
     </form>
   );
 }

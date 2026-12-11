@@ -8,19 +8,32 @@ import { formatNaira } from "../../data/storeData";
 import Button from "./Button";
 import ConfirmDialog from "./ConfirmDialog";
 import EmptyState from "./EmptyState";
-import { AdminProduct } from "../../data/adminMockData";
+// import { AdminProduct } from "../../data/adminMockData";
 import SearchBar from "../shared/searchbar";
 
+export interface AdminProductListItem {
+  id: string;
+  name: string;
+  category: string;
+  summary: string;
+  image: string;
+  price: number;
+  isHidden: boolean;
+  isTrending: boolean;
+}
+
 interface ProductsListClientProps {
-  initialProducts: AdminProduct[];
+  initialProducts: AdminProductListItem[];
 }
 
 export default function ProductsListClient({
   initialProducts,
 }: ProductsListClientProps) {
-  const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
+  const [products, setProducts] =
+    useState<AdminProductListItem[]>(initialProducts);
   const [searchQuery, setSearchQuery] = useState("");
-  const [pendingDelete, setPendingDelete] = useState<AdminProduct | null>(null);
+  const [pendingDelete, setPendingDelete] =
+    useState<AdminProductListItem | null>(null);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();

@@ -69,7 +69,7 @@ export default function OrdersTable({
 
   return (
     <>
-      <div className="space-y-3 md:hidden pb-20">
+      <div className="space-y-3 md:hidden pb-25">
         {localOrders.map((order) => (
           <div
             key={order.id}

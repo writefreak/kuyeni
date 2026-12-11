@@ -1,59 +1,69 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 
 interface PreviewImage {
   id: string;
   url: string;
-  isObjectUrl: boolean;
+  file?: File;
 }
 
 interface ImageUploaderProps {
   initialImages: string[];
+  onFilesChange?: (files: File[]) => void;
 }
 
-export default function ImageUploader({ initialImages }: ImageUploaderProps) {
+export default function ImageUploader({
+  initialImages,
+  onFilesChange,
+}: ImageUploaderProps) {
   const [previews, setPreviews] = useState<PreviewImage[]>(() =>
     initialImages.map((url, index) => ({
       id: `initial-${index}`,
       url,
-      isObjectUrl: false,
     })),
   );
+  const objectUrls = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    const urls = objectUrls.current;
     return () => {
-      for (const item of previews) {
-        if (item.isObjectUrl) {
-          URL.revokeObjectURL(item.url);
-        }
-      }
+      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.clear();
     };
-  }, [previews]);
+  }, []);
+
+  function publish(next: PreviewImage[]) {
+    onFilesChange?.(next.flatMap((item) => (item.file ? [item.file] : [])));
+  }
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const files = event.target.files;
     if (!files || files.length === 0) return;
 
-    const added: PreviewImage[] = Array.from(files).map((file, idx) => ({
-      id: `upload-${Date.now()}-${idx}-${file.name}`,
-      url: URL.createObjectURL(file),
-      isObjectUrl: true,
-    }));
+    const added: PreviewImage[] = Array.from(files).map((file) => {
+      const url = URL.createObjectURL(file);
+      objectUrls.current.add(url);
+      return { id: `upload-${crypto.randomUUID()}`, url, file };
+    });
 
-    setPreviews((prev) => [...prev, ...added]);
+    const next = [...previews, ...added];
+    setPreviews(next);
+    publish(next);
     event.target.value = "";
   }
 
   function handleRemove(id: string) {
-    setPreviews((prev) => {
-      const target = prev.find((item) => item.id === id);
-      if (target?.isObjectUrl) {
-        URL.revokeObjectURL(target.url);
-      }
-      return prev.filter((item) => item.id !== id);
-    });
+    const target = previews.find((item) => item.id === id);
+    if (target?.file) {
+      URL.revokeObjectURL(target.url);
+      objectUrls.current.delete(target.url);
+    }
+
+    const next = previews.filter((item) => item.id !== id);
+    setPreviews(next);
+    publish(next);
   }
 
   return (

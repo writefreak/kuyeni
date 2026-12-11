@@ -1,9 +1,11 @@
 import AdminShell from "../../../../../components/admin/AdminShell";
 import PageHeader from "../../../../../components/admin/PageHeader";
 import ProductForm from "../../../../../components/admin/ProductForm";
-import { INITIAL_ADMIN_CATEGORIES } from "../../../../../data/adminMockData";
+import { getCategories } from "../../../../../lib/db/queries";
 
-export default function NewProductPage() {
+export default async function NewProductPage() {
+  const categories = await getCategories();
+
   return (
     <AdminShell>
       <PageHeader
@@ -11,10 +13,7 @@ export default function NewProductPage() {
         description="Create a new product entry with pricing and visibility setting"
       />
 
-      <ProductForm
-        categories={INITIAL_ADMIN_CATEGORIES}
-        submitLabel="Save product"
-      />
+      <ProductForm categories={categories} submitLabel="Save product" />
     </AdminShell>
   );
 }
