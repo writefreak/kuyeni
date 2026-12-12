@@ -6,6 +6,15 @@ import { CATEGORIES, type CategoryItem } from "../data/storeData";
 import CatCards from "./home/cat-cards";
 import { getStorefrontCategories } from "../app/(admin)/admin/actions";
 
+const UNCATEGORIZED_ID = "00000000-0000-4000-8000-000000000001";
+
+function isVisibleCategory(category: CategoryItem): boolean {
+  return (
+    String(category.id) !== UNCATEGORIZED_ID &&
+    category.name?.trim().toLowerCase() !== "uncategorized"
+  );
+}
+
 interface CategoriesSectionProps {
   categories?: CategoryItem[];
   selectedCategory: string;
@@ -19,7 +28,9 @@ export default function CategoriesSection({
   onSelectCategory,
   durationSeconds = 36,
 }: CategoriesSectionProps) {
-  const [items, setItems] = useState<CategoryItem[]>(categories ?? CATEGORIES);
+  const [items, setItems] = useState<CategoryItem[]>(
+    (categories ?? CATEGORIES).filter(isVisibleCategory),
+  );
   const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
@@ -27,7 +38,7 @@ export default function CategoriesSection({
 
   useEffect(() => {
     if (categories) {
-      setItems(categories);
+      setItems(categories.filter(isVisibleCategory));
       return;
     }
 
@@ -36,7 +47,10 @@ export default function CategoriesSection({
     async function loadCategories() {
       const res = await getStorefrontCategories();
       if (active && res.ok && res.data.length > 0) {
-        setItems(res.data);
+        const filtered = res.data.filter(isVisibleCategory);
+        if (filtered.length > 0) {
+          setItems(filtered);
+        }
       }
     }
 
@@ -46,11 +60,15 @@ export default function CategoriesSection({
     };
   }, [categories]);
 
-  const activeCategories = items.length > 0 ? items : CATEGORIES;
-  const loopItems = [...activeCategories, ...activeCategories];
+  const activeCategories =
+    items.length > 0 ? items : CATEGORIES.filter(isVisibleCategory);
+  const isSingleCategory = activeCategories.length <= 1;
+  const loopItems = isSingleCategory
+    ? activeCategories
+    : [...activeCategories, ...activeCategories];
 
   const moveTo = (value: number) => {
-    if (!trackRef.current) return;
+    if (isSingleCategory || !trackRef.current) return;
 
     const halfWidth = trackRef.current.scrollWidth / 2;
     if (!halfWidth) return;
@@ -59,7 +77,7 @@ export default function CategoriesSection({
   };
 
   useAnimationFrame((_, delta) => {
-    if (paused || !trackRef.current) return;
+    if (isSingleCategory || paused || !trackRef.current) return;
 
     const halfWidth = trackRef.current.scrollWidth / 2;
     if (!halfWidth) return;
@@ -67,6 +85,12 @@ export default function CategoriesSection({
     const pixelsPerMs = halfWidth / (durationSeconds * 1000);
     moveTo(x.get() - pixelsPerMs * delta);
   });
+
+  useEffect(() => {
+    if (isSingleCategory) {
+      x.set(0);
+    }
+  }, [isSingleCategory, x]);
 
   const handleAction = (categoryId: string) => {
     onSelectCategory(categoryId);
@@ -97,41 +121,68 @@ export default function CategoriesSection({
 
         <div
           className="relative overflow-hidden py-2"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onTouchStart={() => setPaused(true)}
-          onTouchEnd={() => setPaused(false)}
-          onTouchCancel={() => setPaused(false)}
+          onMouseEnter={() => {
+            if (!isSingleCategory) setPaused(true);
+          }}
+          onMouseLeave={() => {
+            if (!isSingleCategory) setPaused(false);
+          }}
+          onTouchStart={() => {
+            if (!isSingleCategory) setPaused(true);
+          }}
+          onTouchEnd={() => {
+            if (!isSingleCategory) setPaused(false);
+          }}
+          onTouchCancel={() => {
+            if (!isSingleCategory) setPaused(false);
+          }}
         >
-          <motion.div
-            ref={trackRef}
-            style={{ x }}
-            onPointerDownCapture={() => {
-              dragged.current = false;
-            }}
-            onPan={(_, info) => {
-              if (Math.abs(info.offset.x) > 5) dragged.current = true;
-              moveTo(x.get() + info.delta.x);
-            }}
-            onClickCapture={(e) => {
-              if (dragged.current) e.stopPropagation();
-            }}
-            onDragStart={(e) => e.preventDefault()}
-            className="flex w-max gap-3 transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
-          >
-            {loopItems.map((category, idx) => (
-              <CatCards
-                key={`${category.id}-${idx}`}
-                id={category.id}
-                title={category.name}
-                description={category.itemsSummary}
-                imageSrc={category.image}
-                badgeText={`${category.productCount} items`}
-                isSelected={selectedCategory === category.id}
-                onAction={handleAction}
-              />
-            ))}
-          </motion.div>
+          {isSingleCategory ? (
+            <div ref={trackRef} className="flex w-full gap-3">
+              {loopItems.map((category) => (
+                <CatCards
+                  key={category.id}
+                  id={category.id}
+                  title={category.name}
+                  description={category.itemsSummary}
+                  imageSrc={category.image}
+                  badgeText={`${category.productCount} items`}
+                  isSelected={selectedCategory === category.id}
+                  onAction={handleAction}
+                />
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              ref={trackRef}
+              style={{ x }}
+              onPointerDownCapture={() => {
+                dragged.current = false;
+              }}
+              onPan={(_, info) => {
+                if (Math.abs(info.offset.x) > 5) dragged.current = true;
+                moveTo(x.get() + info.delta.x);
+              }}
+              onClickCapture={(e) => {
+                if (dragged.current) e.stopPropagation();
+              }}
+              onDragStart={(e) => e.preventDefault()}
+              className="flex w-max gap-3 transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            >
+              {loopItems.map((category, idx) => (
+                <CatCards
+                  key={`${category.id}-${idx}`}
+                  id={category.id}
+                  title={category.name}
+                  description={category.itemsSummary}
+                  imageSrc={category.image}
+                  badgeText={`${category.productCount} items`}
+                  isSelected={selectedCategory === category.id}
+                  onAction={handleAction}
+                />
+              ))}
+            </motion.div>
+          )}
         </div>
       </div>
     </section>

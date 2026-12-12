@@ -156,34 +156,39 @@ export function getRecentOrders(orders: AdminOrder[], limit = 6): AdminOrder[] {
     .slice(0, limit);
 }
 
-export function getProductVisibilityCounts(products: AdminProduct[]): {
+export function getProductVisibilityCounts(products: AdminProduct[] = []): {
   total: number;
   visible: number;
   hidden: number;
 } {
-  const hidden = products.filter((item) => item.isHidden).length;
+  const safeProducts = Array.isArray(products) ? products : [];
+  const hidden = safeProducts.filter((item) => item.isHidden).length;
   return {
-    total: products.length,
-    visible: products.length - hidden,
+    total: safeProducts.length,
+    visible: safeProducts.length - hidden,
     hidden,
   };
 }
 
 export function buildDashboardSummary(
-  orders: AdminOrder[],
-  products: AdminProduct[],
-  categories: CategoryItem[],
+  orders: AdminOrder[] = [],
+  products: AdminProduct[] = [],
+  categories: CategoryItem[] = [],
 ): DashboardSummary {
-  const visibility = getProductVisibilityCounts(products);
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const safeProducts = Array.isArray(products) ? products : [];
+  const safeCategories = Array.isArray(categories) ? categories : [];
+  const visibility = getProductVisibilityCounts(safeProducts);
+
   return {
-    totalOrders: getTotalOrdersCount(orders),
-    ordersToday: getOrdersTodayCount(orders),
-    ordersThisWeek: getOrdersThisWeekCount(orders),
-    totalOrderValue: getTotalOrderValue(orders),
-    depositsCollected: getDepositsCollected(orders),
-    topProducts: getTopProductsByOrders(orders),
-    ordersPerCategory: getOrdersPerCategory(orders, categories),
-    recentOrders: getRecentOrders(orders, 6),
+    totalOrders: getTotalOrdersCount(safeOrders),
+    ordersToday: getOrdersTodayCount(safeOrders),
+    ordersThisWeek: getOrdersThisWeekCount(safeOrders),
+    totalOrderValue: getTotalOrderValue(safeOrders),
+    depositsCollected: getDepositsCollected(safeOrders),
+    topProducts: getTopProductsByOrders(safeOrders),
+    ordersPerCategory: getOrdersPerCategory(safeOrders, safeCategories),
+    recentOrders: getRecentOrders(safeOrders, 6),
     totalProductsCount: visibility.total,
     hiddenProductsCount: visibility.hidden,
   };

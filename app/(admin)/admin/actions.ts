@@ -631,3 +631,103 @@ export async function getProductDetailData(
 
   return { ok: true, data: { product, relatedProducts } };
 }
+
+// export async function getRelatedProducts(
+//   excludeProductId?: string,
+//   categoryId?: string,
+// ): Promise<{ ok: boolean; data: ProductItem[]; error?: string }> {
+//   const [
+//     { data: productsData, error: productsError },
+//     { data: categoriesData },
+//   ] = await Promise.all([
+//     supabase.from("products").select("*"),
+//     supabase.from("categories").select("id, name"),
+//   ]);
+
+//   if (productsError) {
+//     return { ok: false, data: [], error: productsError.message };
+//   }
+
+//   const categoryMap = new Map<string, string>(
+//     (categoriesData ?? []).map((cat: any) => [String(cat.id), cat.name ?? ""]),
+//   );
+
+//   const mapped: ProductItem[] = (productsData ?? [])
+//     .filter((prod: any) => !prod.is_hidden)
+//     .filter((prod: any) =>
+//       excludeProductId ? String(prod.id) !== String(excludeProductId) : true,
+//     )
+//     .map((prod: any) => ({
+//       id: String(prod.id),
+//       name: prod.name ?? "",
+//       slug: prod.slug ?? String(prod.id),
+//       category: categoryMap.get(String(prod.category_id)) ?? "",
+//       categoryId: String(prod.category_id ?? ""),
+//       price: Number(prod.price ?? 0),
+//       summary: prod.summary ?? "",
+//       description: prod.description ?? undefined,
+//       highlights: Array.isArray(prod.highlights) ? prod.highlights : [],
+//       image: prod.image_url || prod.image || "/blender.jpg",
+//       inStock: Boolean(prod.in_stock ?? true),
+//     }));
+//   if (categoryId) {
+//     const sameCategory = mapped.filter(
+//       (p) => p.categoryId === String(categoryId),
+//     );
+//     const others = mapped.filter((p) => p.categoryId !== String(categoryId));
+//     return { ok: true, data: [...sameCategory, ...others] };
+//   }
+
+//   return { ok: true, data: mapped };
+// }
+
+export async function getRelatedProducts(
+  excludeProductId?: string,
+  categoryId?: string,
+): Promise<{ ok: boolean; data: ProductItem[]; error?: string }> {
+  const [
+    { data: productsData, error: productsError },
+    { data: categoriesData },
+  ] = await Promise.all([
+    supabase.from("products").select("*"),
+    supabase.from("categories").select("id, name"),
+  ]);
+
+  if (productsError) {
+    return { ok: false, data: [], error: productsError.message };
+  }
+
+  const categoryMap = new Map<string, string>(
+    (categoriesData ?? []).map((cat: any) => [String(cat.id), cat.name ?? ""]),
+  );
+
+  const allMapped: ProductItem[] = (productsData ?? []).map((prod: any) => ({
+    id: String(prod.id),
+    name: prod.name ?? "",
+    slug: prod.slug ?? String(prod.id),
+    category: categoryMap.get(String(prod.category_id)) ?? "",
+    categoryId: String(prod.category_id ?? ""),
+    price: Number(prod.price ?? 0),
+    summary: prod.summary ?? "",
+    description: prod.description ?? undefined,
+    highlights: Array.isArray(prod.highlights) ? prod.highlights : [],
+    image: prod.image_url || prod.image || "/blender.jpg",
+    inStock: Boolean(prod.in_stock ?? true),
+  }));
+
+  const withoutCurrent = excludeProductId
+    ? allMapped.filter((prod) => String(prod.id) !== String(excludeProductId))
+    : allMapped;
+
+  const pool = withoutCurrent.length > 0 ? withoutCurrent : allMapped;
+
+  if (categoryId) {
+    const sameCategory = pool.filter(
+      (p) => p.categoryId === String(categoryId),
+    );
+    const others = pool.filter((p) => p.categoryId !== String(categoryId));
+    return { ok: true, data: [...sameCategory, ...others] };
+  }
+
+  return { ok: true, data: pool };
+}

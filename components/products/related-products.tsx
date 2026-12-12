@@ -11,16 +11,24 @@ import {
 } from "framer-motion";
 import type { ProductItem } from "../../data/storeData";
 import ProductCard from "../home/product-card";
+import { getRelatedProducts } from "../../app/(admin)/admin/actions";
 
 interface RelatedProductsCarouselProps {
-  products: ProductItem[];
+  products?: ProductItem[];
+  excludeProductId?: string;
+  categoryId?: string;
   durationSeconds?: number;
 }
 
 export default function RelatedProductsCarousel({
   products,
+  excludeProductId,
+  categoryId,
   durationSeconds = 36,
 }: RelatedProductsCarouselProps) {
+  const [items, setItems] = useState<ProductItem[]>(products ?? []);
+  const [loading, setLoading] = useState(!products);
+
   const trackRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const activeIndexRef = useRef(0);
@@ -31,10 +39,36 @@ export default function RelatedProductsCarousel({
   const [paused, setPaused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const count = products.length;
+  useEffect(() => {
+    if (products) {
+      setItems(products);
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+
+    async function load() {
+      setLoading(true);
+      const res = await getRelatedProducts(excludeProductId, categoryId);
+      if (active && res.ok) {
+        setItems(res.data);
+      }
+      if (active) {
+        setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [products, excludeProductId, categoryId]);
+
+  const count = items.length;
   const loopItems = useMemo(
-    () => (count > 1 ? [...products, ...products] : products),
-    [products, count],
+    () => (count > 1 ? [...items, ...items] : items),
+    [items, count],
   );
 
   const syncDot = useCallback(
@@ -77,22 +111,14 @@ export default function RelatedProductsCarousel({
     return () => animRef.current?.stop();
   }, []);
 
-  // const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-  //   if (count <= 1) return;
-  //   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  //   if (delta === 0) return;
-  //   e.preventDefault();
-  //   animRef.current?.stop();
-  //   moveTo(x.get() - delta);
-  // };
   const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (count <= 1) return;
-    // Only hijack intentional horizontal scrolling; let vertical page scroll pass through
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || e.deltaX === 0) return;
     e.preventDefault();
     animRef.current?.stop();
     moveTo(x.get() - e.deltaX);
   };
+
   const goTo = (dotIndex: number) => {
     if (!trackRef.current || count <= 1) return;
     const halfWidth = trackRef.current.scrollWidth / 2;
@@ -102,7 +128,6 @@ export default function RelatedProductsCarousel({
     const target = -dotIndex * step;
     const current = x.get();
 
-    // Pick shortest direction around the infinite loop
     let diff = target - current;
     if (diff > halfWidth / 2) diff -= halfWidth;
     if (diff < -halfWidth / 2) diff += halfWidth;
@@ -114,6 +139,23 @@ export default function RelatedProductsCarousel({
       onUpdate: (latest) => moveTo(latest),
     });
   };
+
+  if (loading) {
+    return (
+      <div className="flex gap-4 overflow-hidden py-2">
+        {Array.from({ length: 3 }).map((_, idx) => (
+          <div
+            key={idx}
+            className="h-72 w-[78%] shrink-0 rounded-4xl border border-border bg-surface animate-pulse md:w-[30%]"
+          />
+        ))}
+      </div>
+    );
+  }
+
+  if (count === 0) {
+    return null;
+  }
 
   return (
     <div

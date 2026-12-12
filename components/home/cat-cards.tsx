@@ -25,27 +25,31 @@ export default function CatCards({
 }: CatCardsProps) {
   return (
     <article
-      className={`group relative aspect-9/10 w-75 shrink-0 overflow-hidden rounded-4xl border bg-slate-100 transition-shadow hover:shadow-md md:w-80 ${className}`}
+      className={`group relative flex h-full w-75 shrink-0 flex-col overflow-hidden rounded-4xl border bg-white text-left transition-shadow hover:shadow-md md:w-80 ${className}`}
     >
-      <Image
-        src={imageSrc}
-        alt={imageAlt ?? title}
-        fill
-        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-        sizes="(max-width: 767px) 240px, 320px"
-      />
+      <div className="p-2.5 pb-2 md:pb-4">
+        <div className="relative aspect-6/5 overflow-hidden rounded-2xl bg-slate-100 sm:aspect-3/2">
+          <Image
+            src={imageSrc}
+            alt={imageAlt ?? title}
+            fill
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+            sizes="(max-width: 639px) 214px, 294px"
+          />
 
-      {badgeText && (
-        <span className="liquid-glass absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-text-primary">
-          {badgeText}
-        </span>
-      )}
+          {badgeText && (
+            <span className="liquid-glass absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold text-text-primary">
+              {badgeText}
+            </span>
+          )}
+        </div>
+      </div>
 
-      <div className="absolute inset-x-2.5 bottom-2.5 rounded-3xl bg-white p-4">
-        <h3 className="text-sm font-semibold leading-snug text-text-primary md:text-base">
+      <div className="flex flex-1 flex-col px-4 pt-4 pb-4 sm:pt-5">
+        <h3 className="line-clamp-1 text-sm font-semibold leading-snug text-text-primary md:text-lg">
           {title}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
           {description}
         </p>
       </div>
