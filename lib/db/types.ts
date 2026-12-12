@@ -1,3 +1,5 @@
+import { ProductSpec } from "../../data/storeData";
+
 export const UNCATEGORIZED_ID = "00000000-0000-4000-8000-000000000001";
 
 export type ActionResult<T> =
@@ -13,6 +15,31 @@ export type AdminCategory = {
   storagePath: string | null;
   productCount: number;
 };
+
+export interface ProductItem {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  categoryId: string;
+  videoUrl?: string;
+  price: number;
+  summary: string;
+  description?: string;
+  howToUse?: string[];
+  whatsInTheBox?: string[];
+  careNotes?: string[];
+  highlights: string[];
+  specs?: ProductSpec[];
+  optionsLabel?: string;
+  options?: string[];
+  image: string;
+  images?: string[];
+  inStock?: boolean;
+  isTrending?: boolean;
+  isHidden?: boolean;
+  badge?: string;
+}
 
 export type CategoryRow = {
   id: string;

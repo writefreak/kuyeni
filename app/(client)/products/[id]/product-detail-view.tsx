@@ -1,20 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useSpring, AnimatePresence } from "framer-motion";
+import { motion, useSpring } from "framer-motion";
 import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Check,
   Package,
-  Info,
-  Wrench,
-  ShieldCheck,
   PackageSearch,
   Rocket,
   SquarePen,
-  RectangleHorizontal,
   SquarePlay,
 } from "lucide-react";
 import {
@@ -22,7 +18,6 @@ import {
   ProductItem,
   STORE_INFO,
 } from "../../../../data/storeData";
-import ProductCard from "../../../../components/home/product-card";
 import RelatedProductsCarousel from "../../../../components/products/related-products";
 
 interface ProductDetailViewProps {
@@ -366,8 +361,8 @@ export default function ProductDetailView({
 
         {/* Full Product Details, How to Use & Specifications */}
         <section className="pt-12 space-y-3">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-stretch">
-            {product.specs && product.specs.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-stretch">
+            {product.description && product.description.length > 0 && (
               <div
                 className={`rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass}`}
               >
@@ -386,9 +381,7 @@ export default function ProductDetailView({
               </div>
             )}
             <div
-              className={`flex flex-col rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass} ${
-                product.specs && product.specs.length > 0 ? "" : "lg:col-span-2"
-              }`}
+              className={`flex flex-col rounded-3xl border border-border p-6 sm:p-7 ${cardGlowClass}`}
             >
               <div className="flex items-center justify-end gap-2">
                 <div className="flex h-12 w-12 md:h-14 md:w-14 bg-accent items-center justify-center rounded-full border border-border text-white">

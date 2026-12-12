@@ -14,8 +14,10 @@ import {
 import {
   createCategory,
   deleteCategory,
+  updateCategory,
   uploadImageAction,
 } from "../../app/(admin)/admin/actions";
+import { CATEGORIES } from "../../data/storeData";
 import type { StoredFile } from "../../lib/db/storage";
 import { UNCATEGORIZED_ID, type AdminCategory } from "../../lib/db/types";
 import Button from "./Button";
@@ -26,6 +28,10 @@ import Toast, { useToast } from "./toast";
 interface CategoriesManagerProps {
   initialCategories: AdminCategory[];
 }
+
+const STORE_FALLBACK_IMAGES = CATEGORIES.map((item) => item.image).filter(
+  Boolean,
+);
 
 const inputClass =
   "h-11 w-full rounded-2xl border border-border bg-bg-primary px-3.5 text-base md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
@@ -43,7 +49,6 @@ export default function CategoriesManager({
     setCategories(initialCategories);
   }, [initialCategories]);
 
-  // Create form state
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
@@ -51,18 +56,23 @@ export default function CategoriesManager({
   const [creating, setCreating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Inline card edit state (local state only in this step)
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editImage, setEditImage] = useState("");
+  const [pendingEditFile, setPendingEditFile] = useState<File | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Delete confirmation state
   const [pendingDelete, setPendingDelete] = useState<AdminCategory | null>(
     null,
   );
   const [deleting, setDeleting] = useState(false);
+
+  function getStoreFallback(index = 0): string {
+    if (STORE_FALLBACK_IMAGES.length === 0) return "";
+    return STORE_FALLBACK_IMAGES[index % STORE_FALLBACK_IMAGES.length];
+  }
 
   useEffect(() => {
     return () => {
@@ -84,6 +94,7 @@ export default function CategoriesManager({
       setImagePreview(previewUrl);
     } else {
       if (editImage.startsWith("blob:")) URL.revokeObjectURL(editImage);
+      setPendingEditFile(file);
       setEditImage(previewUrl);
     }
     event.target.value = "";
@@ -145,6 +156,7 @@ export default function CategoriesManager({
     setEditName(category.name);
     setEditDescription(category.summary ?? "");
     setEditImage(category.image ?? "");
+    setPendingEditFile(null);
   }
 
   function cancelEdit() {
@@ -153,28 +165,53 @@ export default function CategoriesManager({
     setEditName("");
     setEditDescription("");
     setEditImage("");
+    setPendingEditFile(null);
   }
 
-  function saveEdit(id: string) {
+  async function saveEdit(id: string) {
+    if (savingEdit) return;
     const trimmedName = editName.trim();
     if (!trimmedName) return;
 
-    setCategories((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              name: trimmedName,
-              summary: editDescription.trim() || null,
-              image: editImage || item.image,
-            }
-          : item,
-      ),
-    );
-    setEditingId(null);
-    setEditName("");
-    setEditDescription("");
-    setEditImage("");
+    setSavingEdit(true);
+    try {
+      let uploadedImage: StoredFile | undefined;
+
+      if (pendingEditFile) {
+        const formData = new FormData();
+        formData.append("bucket", "category-images");
+        formData.append("file", pendingEditFile);
+
+        const uploadResult = await uploadImageAction(formData);
+        if (!uploadResult.ok) {
+          showToast("error", uploadResult.error);
+          return;
+        }
+        uploadedImage = uploadResult.data;
+      }
+
+      const result = await updateCategory(id, {
+        name: trimmedName,
+        summary: editDescription.trim(),
+        ...(uploadedImage ? { image: uploadedImage } : {}),
+      });
+
+      if (!result.ok) {
+        showToast("error", result.error);
+        return;
+      }
+
+      if (editImage.startsWith("blob:")) URL.revokeObjectURL(editImage);
+      showToast("success", "Category updated");
+      setEditingId(null);
+      setEditName("");
+      setEditDescription("");
+      setEditImage("");
+      setPendingEditFile(null);
+      router.refresh();
+    } finally {
+      setSavingEdit(false);
+    }
   }
 
   async function handleConfirmDelete() {
@@ -207,7 +244,6 @@ export default function CategoriesManager({
 
   return (
     <div className="space-y-6 pb-20">
-      {/* Create Category Card */}
       <form
         onSubmit={handleAddCategory}
         className="rounded-4xl border border-border bg-white p-5 sm:p-6 space-y-5"
@@ -217,12 +253,11 @@ export default function CategoriesManager({
             Add new category
           </h2>
           <p className="text-xs text-text-secondary">
-            Upload a cover image or leave blank to create without a cover image.
+            Upload a cover image or leave blank to use a default store cover.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Image Upload Box */}
           <div className="lg:col-span-4">
             <input
               ref={fileInputRef}
@@ -281,7 +316,6 @@ export default function CategoriesManager({
             )}
           </div>
 
-          {/* Name & Description Inputs */}
           <div className="lg:col-span-8 space-y-4">
             <div className="space-y-1.5">
               <label
@@ -345,7 +379,6 @@ export default function CategoriesManager({
         </div>
       </form>
 
-      {/* Categories Grid */}
       {categories.length === 0 ? (
         <EmptyState
           title="No categories available"
@@ -353,18 +386,17 @@ export default function CategoriesManager({
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-3">
-          {categories.map((category) => {
+          {categories.map((category, index) => {
             const isEditing = editingId === category.id;
             const displayImage = isEditing
-              ? editImage || category.image || ""
-              : category.image || "";
+              ? editImage || category.image || getStoreFallback(index)
+              : category.image || getStoreFallback(index);
 
             return (
               <article
                 key={category.id}
                 className="group flex h-full w-full flex-col overflow-hidden rounded-4xl border bg-white text-left transition-shadow hover:shadow-md"
               >
-                {/* Padded Cover Image Frame */}
                 <div className="p-2.5 pb-2 md:pb-4">
                   <div className="relative aspect-6/5 overflow-hidden rounded-2xl bg-slate-100 sm:aspect-3/2">
                     {displayImage && (
@@ -391,8 +423,9 @@ export default function CategoriesManager({
                         />
                         <button
                           type="button"
+                          disabled={savingEdit}
                           onClick={() => editFileInputRef.current?.click()}
-                          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm cursor-pointer hover:bg-bg-secondary"
+                          className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-sm cursor-pointer hover:bg-bg-secondary disabled:opacity-50"
                         >
                           <ImagePlus className="h-3.5 w-3.5" />
                           Change image
@@ -402,7 +435,6 @@ export default function CategoriesManager({
                   </div>
                 </div>
 
-                {/* Card Body */}
                 <div className="flex flex-1 flex-col px-4 pt-4 pb-2 sm:pt-5">
                   {isEditing ? (
                     <div className="space-y-3">
@@ -417,6 +449,7 @@ export default function CategoriesManager({
                           id={`edit-name-${category.id}`}
                           type="text"
                           value={editName}
+                          disabled={savingEdit}
                           onChange={(e) => setEditName(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
@@ -442,6 +475,7 @@ export default function CategoriesManager({
                           type="text"
                           maxLength={100}
                           value={editDescription}
+                          disabled={savingEdit}
                           onChange={(e) => setEditDescription(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter") {
@@ -467,27 +501,34 @@ export default function CategoriesManager({
                   )}
                 </div>
 
-                {/* Card Footer Actions */}
                 <div className="flex items-center justify-end gap-2 p-3">
                   {isEditing ? (
                     <>
                       <button
                         type="button"
+                        disabled={savingEdit}
                         onClick={cancelEdit}
                         aria-label="Cancel edit"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface hover:bg-bg-secondary text-xs font-semibold text-text-primary transition-colors cursor-pointer sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface hover:bg-bg-secondary text-xs font-semibold text-text-primary transition-colors cursor-pointer disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
                       >
                         <X className="h-3.5 w-3.5" />
                         <span className="hidden sm:inline">Cancel</span>
                       </button>
                       <button
                         type="button"
+                        disabled={savingEdit}
                         onClick={() => saveEdit(category.id)}
                         aria-label="Save category"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white transition-colors hover:bg-accent-hover cursor-pointer sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-xs font-semibold text-white transition-colors hover:bg-accent-hover cursor-pointer disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
                       >
-                        <Check className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Save</span>
+                        {savingEdit ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" />
+                        )}
+                        <span className="hidden sm:inline">
+                          {savingEdit ? "Saving..." : "Save"}
+                        </span>
                       </button>
                     </>
                   ) : (

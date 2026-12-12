@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getProductById, getRelatedProducts } from "../../../../data/storeData";
+import { getProductDetailData } from "../../../../app/(admin)/admin/actions";
 import ProductDetailView from "./product-detail-view";
 
 interface ProductPageProps {
@@ -12,11 +12,16 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id);
+  const res = await getProductDetailData(id);
 
-  if (!product) {
+  if (!res.ok) {
     return { title: "Product Not Found" };
   }
+
+  const { product } = res.data;
+  const ogImages = product.image
+    ? [{ url: product.image, alt: product.name }]
+    : [];
 
   return {
     title: product.name,
@@ -24,22 +29,22 @@ export async function generateMetadata({
     openGraph: {
       title: product.name,
       description: product.description,
-      images: [{ url: product.image, alt: product.name }],
+      images: ogImages,
     },
     twitter: {
       card: "summary_large_image",
       title: product.name,
       description: product.description,
-      images: [product.image],
+      images: product.image ? [product.image] : [],
     },
   };
 }
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { id } = await params;
-  const product = getProductById(id);
+  const res = await getProductDetailData(id);
 
-  if (!product) {
+  if (!res.ok) {
     return (
       <main className="min-h-screen bg-bg-primary text-text-primary pt-28 pb-20 px-4 sm:px-6 lg:px-14">
         <div className="max-w-3xl mx-auto rounded-3xl border border-border bg-surface p-8 text-center space-y-4">
@@ -59,9 +64,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     );
   }
 
-  const relatedProducts = getRelatedProducts(product, 4);
-
   return (
-    <ProductDetailView product={product} relatedProducts={relatedProducts} />
+    <ProductDetailView
+      product={res.data.product}
+      relatedProducts={res.data.relatedProducts}
+    />
   );
 }

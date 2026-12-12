@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useAnimationFrame } from "framer-motion";
 import { CATEGORIES, type CategoryItem } from "../data/storeData";
 import CatCards from "./home/cat-cards";
+import { getStorefrontCategories } from "../app/(admin)/admin/actions";
 
 interface CategoriesSectionProps {
   categories?: CategoryItem[];
@@ -13,16 +14,40 @@ interface CategoriesSectionProps {
 }
 
 export default function CategoriesSection({
-  categories = CATEGORIES,
+  categories,
   selectedCategory,
   onSelectCategory,
   durationSeconds = 36,
 }: CategoriesSectionProps) {
+  const [items, setItems] = useState<CategoryItem[]>(categories ?? CATEGORIES);
   const [paused, setPaused] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const x = useMotionValue(0);
-  const loopItems = [...categories, ...categories];
+
+  useEffect(() => {
+    if (categories) {
+      setItems(categories);
+      return;
+    }
+
+    let active = true;
+
+    async function loadCategories() {
+      const res = await getStorefrontCategories();
+      if (active && res.ok && res.data.length > 0) {
+        setItems(res.data);
+      }
+    }
+
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, [categories]);
+
+  const activeCategories = items.length > 0 ? items : CATEGORIES;
+  const loopItems = [...activeCategories, ...activeCategories];
 
   const moveTo = (value: number) => {
     if (!trackRef.current) return;
@@ -54,17 +79,18 @@ export default function CategoriesSection({
   return (
     <section
       id="categories"
-      className="py-22 bg-bg-primary  md:py-28 px-4 md:px-12 "
+      className="py-22 bg-bg-primary md:py-28 px-4 md:px-12"
     >
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-          <div className=" ">
+          <div>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
               Explore by Category
             </h2>
             <p className="mt-2 text-text-secondary text-sm md:text-base max-w-xl">
               Select a department to filter available products or explore our
-              full catalog across nine everyday collections.
+              full catalog across {activeCategories.length} everyday
+              collections.
             </p>
           </div>
         </div>
@@ -91,7 +117,7 @@ export default function CategoriesSection({
               if (dragged.current) e.stopPropagation();
             }}
             onDragStart={(e) => e.preventDefault()}
-            className="flex w-max gap-3  transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
+            className="flex w-max gap-3 transform-gpu will-change-transform touch-pan-y select-none cursor-grab active:cursor-grabbing"
           >
             {loopItems.map((category, idx) => (
               <CatCards

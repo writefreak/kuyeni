@@ -3,14 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Loader2 } from "lucide-react";
-// import type { CategoryItem } from "../../data/storeData";
-import { formatNaira } from "../../data/storeData";
-import {
-  calculateBalanceAmount,
-  calculateDepositAmount,
-  type AdminProduct,
-} from "../../data/adminMockData";
-import Button from "./Button";
+import type { AdminProduct } from "../../data/adminMockData";
 import ImageUploader from "./ImageUploader";
 import ListField from "./list-field";
 import {
@@ -19,7 +12,7 @@ import {
   updateProduct,
   uploadImageAction,
 } from "../../app/(admin)/admin/actions";
-import { StoredFile } from "../../lib/db/storage";
+import type { StoredFile } from "../../lib/db/storage";
 import { useRouter } from "next/navigation";
 import Toast, { useToast } from "./toast";
 
@@ -28,6 +21,7 @@ interface ProductFormProps {
   product?: AdminProduct;
   submitLabel: string;
 }
+
 const inputClass =
   "h-11 w-full rounded-xl border border-border bg-bg-primary px-3.5 text-xs md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
 
@@ -87,8 +81,6 @@ export default function ProductForm({
   const [priceInput, setPriceInput] = useState(
     product ? String(product.price) : "",
   );
-  const [optionsLabel, setOptionsLabel] = useState(product?.optionsLabel ?? "");
-  const [options, setOptions] = useState<string[]>(product?.options ?? []);
   const [lists, setLists] = useState<Record<ListKey, string[]>>({
     whatsInTheBox: product?.whatsInTheBox ?? [],
     careNotes: product?.careNotes ?? [],
@@ -99,6 +91,26 @@ export default function ProductForm({
     isTrending: product?.isTrending ?? false,
     isHidden: product?.isHidden ?? false,
   });
+
+  useEffect(() => {
+    if (!product) return;
+    setName(product.name ?? "");
+    setCategoryId(product.categoryId ?? categories[0]?.id ?? "");
+    setBadge(product.badge ?? "");
+    setVideoUrl(product.videoUrl ?? "");
+    setDescription(product.description ?? product.summary ?? "");
+    setPriceInput(String(product.price ?? ""));
+    setLists({
+      whatsInTheBox: product.whatsInTheBox ?? [],
+      careNotes: product.careNotes ?? [],
+      howToUse: product.howToUse ?? [],
+    });
+    setFlags({
+      inStock: product.inStock ?? true,
+      isTrending: product.isTrending ?? false,
+      isHidden: product.isHidden ?? false,
+    });
+  }, [product, categories]);
 
   useEffect(() => {
     if (!categoryOpen) return;
@@ -122,54 +134,6 @@ export default function ProductForm({
   const [submitting, setSubmitting] = useState(false);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
 
-  // async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-  //   e.preventDefault();
-  //   if (submitting) return;
-
-  //   if (pendingImages.length === 0) {
-  //     showToast("error", "Upload at least one image");
-  //     return;
-  //   }
-
-  //   setSubmitting(true);
-  //   try {
-  //     const images: StoredFile[] = [];
-  //     for (const file of pendingImages) {
-  //       const formData = new FormData();
-  //       formData.set("bucket", "product-images");
-  //       formData.set("file", file);
-  //       const uploaded = await uploadImageAction(formData);
-  //       if (!uploaded.ok) throw new Error(uploaded.error);
-  //       images.push(uploaded.data);
-  //     }
-
-  //     const result = await createProduct({
-  //       name,
-  //       categoryId,
-  //       description,
-  //       badge,
-  //       videoUrl,
-  //       price: Number(priceInput),
-  //       inStock: flags.inStock,
-  //       isTrending: flags.isTrending,
-  //       isHidden: flags.isHidden,
-  //       whatsInTheBox: lists.whatsInTheBox,
-  //       careNotes: lists.careNotes,
-  //       howToUse: lists.howToUse,
-  //       images,
-  //     });
-  //     if (!result.ok) throw new Error(result.error);
-
-  //     showToast("success", "Product created");
-  //     setTimeout(() => router.push("/admin/products"), 1200);
-  //   } catch (error) {
-  //     showToast(
-  //       "error",
-  //       error instanceof Error ? error.message : "Something went wrong",
-  //     );
-  //     setSubmitting(false);
-  //   }
-  // }
   async function uploadFile(file: File): Promise<StoredFile> {
     const formData = new FormData();
     formData.set("bucket", "product-images");
@@ -209,11 +173,19 @@ export default function ProductForm({
         const updated = await updateProduct(product.id, fields);
         if (!updated.ok) throw new Error(updated.error);
 
+        const remaining: File[] = [];
         for (const file of pendingImages) {
-          const stored = await uploadFile(file);
-          const added = await addProductImage(product.id, stored);
-          if (!added.ok) throw new Error(added.error);
+          try {
+            const stored = await uploadFile(file);
+            const added = await addProductImage(product.id, stored);
+            if (!added.ok) throw new Error(added.error);
+          } catch (err) {
+            remaining.push(file);
+            setPendingImages(remaining);
+            throw err;
+          }
         }
+        setPendingImages([]);
 
         showToast("success", "Product updated");
       } else {
@@ -237,21 +209,19 @@ export default function ProductForm({
       setSubmitting(false);
     }
   }
-  const selectedCategory = categories.find((c) => c.id === categoryId);
-  const numericPrice = Number(priceInput) || 0;
-  const depositPreview = calculateDepositAmount(numericPrice);
-  const balancePreview = calculateBalanceAmount(numericPrice);
 
+  const selectedCategory = categories.find((c) => c.id === categoryId);
   const initialGallery = product
     ? product.images?.length
       ? product.images
-      : [product.image]
+      : product.image
+        ? [product.image]
+        : []
     : [];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-6 items-start">
-        {/* Left Column: Main Content */}
         <div className="lg:col-span-8 space-y-6">
           <section className={cardClass}>
             <h2 className="text-base font-bold font-heading text-text-primary">
@@ -396,40 +366,6 @@ export default function ProductForm({
             </div>
           </section>
 
-          {/* <section className={cardClass}>
-            <h2 className="text-base font-bold font-heading text-text-primary">
-              Options
-            </h2>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="product-options-label"
-                className="block text-sm font-medium text-text-primary"
-              >
-                Options label
-              </label>
-              <input
-                id="product-options-label"
-                type="text"
-                name="optionsLabel"
-                value={optionsLabel}
-                onChange={(e) => setOptionsLabel(e.target.value)}
-                placeholder="e.g. Color, Size, Finish"
-                className={inputClass}
-              />
-            </div>
-
-            <ListField
-              id="product-options"
-              label="Option choices"
-              hint="Press Enter to add next"
-              placeholder="e.g. Matte Black"
-              addLabel="Add option"
-              items={options}
-              onChange={setOptions}
-            />
-          </section> */}
-
           <section className={cardClass}>
             <div>
               <h2 className="text-base font-bold font-heading text-text-primary">
@@ -450,7 +386,7 @@ export default function ProductForm({
                     placeholder={cfg.placeholder}
                     addLabel={cfg.addLabel}
                     items={lists[cfg.key]}
-                    onChange={(items: any) =>
+                    onChange={(items: string[]) =>
                       setLists((prev) => ({ ...prev, [cfg.key]: items }))
                     }
                   />
@@ -460,7 +396,6 @@ export default function ProductForm({
           </section>
         </div>
 
-        {/* Right Column: Pricing, Media & Status */}
         <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
           <section className={cardClass}>
             <h2 className="text-base font-bold font-heading text-text-primary">
@@ -492,25 +427,6 @@ export default function ProductForm({
                 />
               </div>
             </div>
-
-            {/* <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-bg-secondary p-3.5">
-              <div>
-                <span className="block text-[11px] font-medium text-text-secondary">
-                  30% deposit
-                </span>
-                <span className="mt-0.5 block text-sm font-bold text-text-primary font-heading">
-                  {formatNaira(depositPreview)}
-                </span>
-              </div>
-              <div className="border-l border-border pl-3">
-                <span className="block text-[11px] font-medium text-text-secondary">
-                  70% on delivery
-                </span>
-                <span className="mt-0.5 block text-sm font-bold text-text-primary font-heading">
-                  {formatNaira(balancePreview)}
-                </span>
-              </div>
-            </div> */}
           </section>
 
           <section className={cardClass}>
@@ -569,16 +485,19 @@ export default function ProductForm({
         </div>
       </div>
 
-      {/* {submitError && <p className="text-sm text-red-600">{submitError}</p>} */}
-
-      {/* Action Footer */}
-      <div className="flex flex-row items-center md:justify-start justify-end gap-2 md:gap-3 pb-20 ">
-        <Link
-          href="/admin/products"
-          className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-text-primary transition-colors"
-        >
-          Cancel
-        </Link>
+      <div className="flex flex-row items-center md:justify-start justify-end gap-2 md:gap-3 pb-20">
+        {submitting ? (
+          <span className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-bg-primary px-5 text-xs md:text-sm font-semibold text-text-muted opacity-50 cursor-not-allowed">
+            Cancel
+          </span>
+        ) : (
+          <Link
+            href="/admin/products"
+            className="inline-flex h-9 md:h-11 items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-5 text-xs md:text-sm font-semibold text-text-primary transition-colors"
+          >
+            Cancel
+          </Link>
+        )}
         <button
           type="submit"
           disabled={submitting}

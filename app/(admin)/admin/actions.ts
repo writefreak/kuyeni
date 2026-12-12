@@ -2,7 +2,11 @@
 
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
-import { ActionResult, UNCATEGORIZED_ID } from "../../../lib/db/types";
+import {
+  ActionResult,
+  ProductItem,
+  UNCATEGORIZED_ID,
+} from "../../../lib/db/types";
 import {
   Bucket,
   removeStoredFile,
@@ -362,4 +366,268 @@ export async function setOrderPaid(
   if (error) return fail(error.message);
   refresh();
   return { ok: true, data: null };
+}
+
+export async function getStorefrontCategories(): Promise<
+  ActionResult<
+    Array<{
+      id: string;
+      name: string;
+      slug: string;
+      itemsSummary: string;
+      productCount: number;
+      image: string;
+    }>
+  >
+> {
+  const [
+    { data: categories, error: catError },
+    { data: products, error: prodError },
+  ] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("id, name, slug, summary, image_url")
+      .order("name", { ascending: true }),
+    supabase.from("products").select("category_id").eq("is_hidden", false),
+  ]);
+
+  if (catError) return fail(catError.message);
+  if (prodError) return fail(prodError.message);
+
+  const counts = new Map<string, number>();
+  for (const row of products ?? []) {
+    if (!row.category_id) continue;
+    counts.set(row.category_id, (counts.get(row.category_id) ?? 0) + 1);
+  }
+
+  const mapped = (categories ?? []).map((cat, idx) => ({
+    id: cat.id,
+    name: cat.name,
+    slug: cat.slug,
+    itemsSummary: cat.summary ?? "Store category",
+    productCount: counts.get(cat.id) ?? 0,
+    image:
+      cat.image_url ||
+      categories[idx % Math.max(categories.length, 1)]?.image_url ||
+      "",
+  }));
+
+  return { ok: true, data: mapped };
+}
+
+export async function getStorefrontProducts(): Promise<
+  ActionResult<ProductItem[]>
+> {
+  const { data, error } = await supabase
+    .from("products")
+    .select(
+      `
+      id,
+      name,
+      slug,
+      category_id,
+      description,
+      badge,
+      video_url,
+      price,
+      in_stock,
+      is_trending,
+      is_hidden,
+      whats_in_the_box,
+      care_notes,
+      how_to_use,
+      created_at,
+      categories:category_id ( name, slug ),
+      product_images ( image_url, sort_order )
+    `,
+    )
+    .eq("is_hidden", false)
+    .order("is_trending", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) return fail(error.message);
+
+  const mapped: ProductItem[] = (data ?? []).map((row) => {
+    const sortedImages = [...(row.product_images ?? [])].sort(
+      (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+    );
+    const urls = sortedImages.map((img) => img.image_url).filter(Boolean);
+    const cat = Array.isArray(row.categories)
+      ? row.categories[0]
+      : row.categories;
+
+    return {
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      categoryId: row.category_id,
+      category: cat?.name ?? "",
+      summary: row.description ?? "",
+      description: row.description ?? "",
+      badge: row.badge ?? undefined,
+      videoUrl: row.video_url ?? undefined,
+      price: row.price,
+      inStock: row.in_stock,
+      isTrending: row.is_trending,
+      isHidden: row.is_hidden,
+      highlights: [],
+      image: urls[0] ?? "",
+      images: urls,
+      whatsInTheBox: row.whats_in_the_box ?? [],
+      careNotes: row.care_notes ?? [],
+      howToUse: row.how_to_use ?? [],
+    };
+  });
+
+  return { ok: true, data: mapped };
+}
+
+export async function deleteProduct(id: string): Promise<ActionResult<null>> {
+  const { data: images, error: readError } = await supabase
+    .from("product_images")
+    .select("storage_path")
+    .eq("product_id", id);
+  if (readError) return fail(readError.message);
+
+  const { error } = await supabase.from("products").delete().eq("id", id);
+  if (error) return fail(message(error));
+
+  const storagePaths = (images ?? [])
+    .map((row) => row.storage_path)
+    .filter((path): path is string => Boolean(path));
+
+  if (storagePaths.length > 0) {
+    await Promise.all(
+      storagePaths.map((path) => removeStoredFile("product-images", path)),
+    );
+  }
+
+  refresh();
+  return { ok: true, data: null };
+}
+
+export interface ProductDetailPayload {
+  product: ProductItem;
+  relatedProducts: ProductItem[];
+}
+
+function mapProductRow(row: {
+  id: string;
+  name: string;
+  slug: string;
+  category_id: string;
+  description: string | null;
+  badge: string | null;
+  video_url: string | null;
+  price: number;
+  in_stock: boolean;
+  is_trending: boolean;
+  is_hidden: boolean;
+  whats_in_the_box: string[] | null;
+  care_notes: string[] | null;
+  how_to_use: string[] | null;
+  categories?:
+    | { name?: string | null; slug?: string | null }
+    | { name?: string | null; slug?: string | null }[]
+    | null;
+  product_images?: { image_url: string; sort_order: number | null }[] | null;
+}): ProductItem {
+  const sortedImages = [...(row.product_images ?? [])].sort(
+    (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0),
+  );
+  const urls = sortedImages.map((img) => img.image_url).filter(Boolean);
+  const cat = Array.isArray(row.categories)
+    ? row.categories[0]
+    : row.categories;
+
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    categoryId: row.category_id,
+    category: cat?.name ?? "",
+    summary: row.description ?? "",
+    description: row.description ?? "",
+    badge: row.badge ?? undefined,
+    videoUrl: row.video_url ?? undefined,
+    price: row.price,
+    inStock: row.in_stock,
+    isTrending: row.is_trending,
+    isHidden: row.is_hidden,
+    highlights: [],
+    image: urls[0] ?? "",
+    images: urls,
+    whatsInTheBox: row.whats_in_the_box ?? [],
+    careNotes: row.care_notes ?? [],
+    howToUse: row.how_to_use ?? [],
+  };
+}
+
+export async function getProductDetailData(
+  idOrSlug: string,
+): Promise<ActionResult<ProductDetailPayload>> {
+  const selectQuery = `
+    id,
+    name,
+    slug,
+    category_id,
+    description,
+    badge,
+    video_url,
+    price,
+    in_stock,
+    is_trending,
+    is_hidden,
+    whats_in_the_box,
+    care_notes,
+    how_to_use,
+    created_at,
+    categories:category_id ( name, slug ),
+    product_images ( image_url, sort_order )
+  `;
+
+  let { data: row, error } = await supabase
+    .from("products")
+    .select(selectQuery)
+    .eq("id", idOrSlug)
+    .eq("is_hidden", false)
+    .maybeSingle();
+
+  if (!row && !error) {
+    const bySlug = await supabase
+      .from("products")
+      .select(selectQuery)
+      .eq("slug", idOrSlug)
+      .eq("is_hidden", false)
+      .maybeSingle();
+    row = bySlug.data;
+    error = bySlug.error;
+  }
+
+  if (error) return fail(error.message);
+  if (!row) return fail("Product not found");
+
+  const product = mapProductRow(row);
+
+  const { data: candidates, error: relatedError } = await supabase
+    .from("products")
+    .select(selectQuery)
+    .eq("is_hidden", false)
+    .neq("id", row.id)
+    .order("is_trending", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(12);
+
+  if (relatedError) return fail(relatedError.message);
+
+  const mappedCandidates = (candidates ?? []).map(mapProductRow);
+  const sameCategory = mappedCandidates.filter(
+    (item) => item.categoryId === row.category_id,
+  );
+  const otherCategory = mappedCandidates.filter(
+    (item) => item.categoryId !== row.category_id,
+  );
+  const relatedProducts = [...sameCategory, ...otherCategory].slice(0, 4);
+
+  return { ok: true, data: { product, relatedProducts } };
 }
