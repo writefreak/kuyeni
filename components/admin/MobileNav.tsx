@@ -12,6 +12,7 @@ import {
   Package,
   ShoppingBag,
 } from "lucide-react";
+import { useClerk, useUser } from "@clerk/nextjs";
 
 const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
@@ -24,6 +25,9 @@ export default function MobileNav() {
   const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const { user, isLoaded } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const initials = email.slice(0, 2).toUpperCase();
 
   const isActive = (href: string) =>
     href === "/admin"
@@ -55,6 +59,12 @@ export default function MobileNav() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [profileOpen]);
+  const { signOut } = useClerk();
+
+  async function handleLogout() {
+    setProfileOpen(false);
+    await signOut({ redirectUrl: "/sign-in" });
+  }
 
   return (
     <>
@@ -78,7 +88,7 @@ export default function MobileNav() {
             onClick={() => setProfileOpen((prev) => !prev)}
             className="relative block h-11 w-11 text-white font-bold text-base cursor-pointer overflow-hidden rounded-full border border-border bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
-            KY
+            {isLoaded ? initials : ""}
           </button>
 
           <AnimatePresence>
@@ -91,15 +101,15 @@ export default function MobileNav() {
                 transition={{ duration: 0.15 }}
                 className="absolute right-0 top-full mt-2 w-44 origin-top-right rounded-2xl border border-border bg-surface p-1.5 shadow-sm"
               >
-                <Link
-                  href="/admin/login"
+                <button
+                  type="button"
                   role="menuitem"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                  onClick={handleLogout}
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
                 >
                   <LogOut className="h-4 w-4" />
                   Log out
-                </Link>
+                </button>
               </motion.div>
             )}
           </AnimatePresence>

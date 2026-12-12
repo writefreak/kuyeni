@@ -20,6 +20,7 @@ interface NavItem {
   icon: typeof LayoutDashboard;
 }
 
+import { useClerk, useUser } from "@clerk/nextjs";
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
@@ -47,6 +48,15 @@ export default function Sidebar({
     return pathname === href || pathname.startsWith(`${href}/`);
   }
   const [profileOpen, setProfileOpen] = useState(false);
+  const { user, isLoaded } = useUser();
+  const email = user?.primaryEmailAddress?.emailAddress ?? "";
+  const initials = email.slice(0, 2).toUpperCase();
+  const { signOut } = useClerk();
+
+  async function handleLogout() {
+    onNavigate?.();
+    await signOut({ redirectUrl: "/sign-in" });
+  }
   return (
     <header
       className={
@@ -149,16 +159,16 @@ export default function Sidebar({
             onClick={() => setProfileOpen((prev) => !prev)}
             className="relative block h-11 w-11 text-white font-bold text-base cursor-pointer overflow-hidden rounded-full border border-border bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
-            KY
+            {isLoaded ? initials : ""}
           </button>
-          <Link
-            href="/admin/login"
-            onClick={onNavigate}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-100 hover:bg-accent px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-neutral-100 hover:bg-accent px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
             <LogOut className="h-4 w-4 shrink-0 text-text-muted" />
             <span>Log out</span>
-          </Link>
+          </button>
           {/* {onToggleLayout ? (
             <button
               type="button"
