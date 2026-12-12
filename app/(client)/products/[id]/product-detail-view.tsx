@@ -1,17 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useSpring } from "framer-motion";
+import { motion, AnimatePresence, useSpring } from "framer-motion";
 import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Check,
+  Loader2,
   Package,
   PackageSearch,
   Rocket,
   SquarePen,
   SquarePlay,
+  X,
 } from "lucide-react";
 import {
   formatNaira,
@@ -19,6 +21,7 @@ import {
   STORE_INFO,
 } from "../../../../data/storeData";
 import RelatedProductsCarousel from "../../../../components/products/related-products";
+import { createOrder } from "../../../actions/order";
 
 interface ProductDetailViewProps {
   product: ProductItem;
@@ -35,6 +38,18 @@ export default function ProductDetailView({
 
   const [activeStep, setActiveStep] = useState(0);
 
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [customerAddress, setCustomerAddress] = useState("");
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    orderNumber: number;
+    name: string;
+    whatsappUrl: string;
+  } | null>(null);
+
   const minQuantity = 1;
   const maxQuantity = 10;
   const normalizedProgress =
@@ -49,6 +64,33 @@ export default function ProductDetailView({
   useEffect(() => {
     smoothProgress.set(normalizedProgress);
   }, [normalizedProgress, smoothProgress]);
+
+  useEffect(() => {
+    if (!orderModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !submittingOrder) {
+        setConfirmedOrder(null);
+        setOrderModalOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [orderModalOpen, submittingOrder]);
+
+  useEffect(() => {
+    if (!confirmedOrder) return;
+    const timer = window.setTimeout(() => {
+      const opened = window.open(
+        confirmedOrder.whatsappUrl,
+        "_blank",
+        "noopener,noreferrer",
+      );
+      if (!opened) {
+        window.location.assign(confirmedOrder.whatsappUrl);
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [confirmedOrder]);
 
   const rawGallery =
     product.images && product.images.length > 0
@@ -103,21 +145,85 @@ export default function ProductDetailView({
           "Record an unboxing video at delivery if you ever need to support a return or defect claim.",
         ];
 
-  const whatsappMessage = [
-    `Hello ${STORE_INFO.name}, I want to order:`,
-    `Product: ${product.name}`,
-    chosenOption
-      ? `${product.optionsLabel ?? "Option"}: ${chosenOption}`
-      : null,
-    `Quantity: ${quantity}`,
-    `Total: ${formatNaira(totalPrice)} (30% Deposit: ${formatNaira(depositAmount)} | 70% Balance: ${formatNaira(balanceAmount)})`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  function buildWhatsappUrl(
+    orderNumber: number,
+    details: {
+      name: string;
+      phone: string;
+      address: string;
+    },
+  ) {
+    const whatsappMessage = [
+      `Hello ${STORE_INFO.name}, I want to confirm Order `,
+      `Product: ${product.name}`,
+      chosenOption
+        ? `${product.optionsLabel ?? "Option"}: ${chosenOption}`
+        : null,
+      `Quantity: ${quantity}`,
+      `Total: ${formatNaira(totalPrice)} (30% Deposit: ${formatNaira(depositAmount)} | 70% Balance: ${formatNaira(balanceAmount)})`,
+      `Name: ${details.name}`,
+      `Phone: ${details.phone}`,
+      `Address / LGA: ${details.address}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
 
-  const whatsappOrderUrl = `https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
-    whatsappMessage,
-  )}`;
+    return `https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
+      whatsappMessage,
+    )}`;
+  }
+
+  async function handleOrderSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (submittingOrder) return;
+
+    const trimmedName = customerName.trim();
+    const trimmedPhone = customerPhone.trim();
+    const trimmedAddress = customerAddress.trim();
+
+    if (!trimmedName || !trimmedPhone || !trimmedAddress) {
+      setOrderError("Name, phone and address/LGA are required.");
+      return;
+    }
+
+    setSubmittingOrder(true);
+    setOrderError(null);
+
+    try {
+      const res = await createOrder({
+        customerName: trimmedName,
+        customerPhone: trimmedPhone,
+        customerAddress: trimmedAddress,
+        productId: product.id,
+        quantity,
+      });
+
+      if (!res.ok) {
+        setOrderError(res.error);
+        setSubmittingOrder(false);
+        return;
+      }
+
+      const url = buildWhatsappUrl(res.data.orderNumber, {
+        name: trimmedName,
+        phone: trimmedPhone,
+        address: trimmedAddress,
+      });
+
+      setConfirmedOrder({
+        orderNumber: res.data.orderNumber,
+        name: trimmedName,
+        whatsappUrl: url,
+      });
+      setCustomerName("");
+      setCustomerPhone("");
+      setCustomerAddress("");
+      setSubmittingOrder(false);
+    } catch {
+      setOrderError("Could not submit order. Please try again.");
+      setSubmittingOrder(false);
+    }
+  }
 
   const cardGlowClass =
     "bg-[#FCFCFB] bg-linear-to-br from-accent/8 via-transparent to-accent/5";
@@ -340,14 +446,17 @@ export default function ProductDetailView({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
-              <a
-                href={whatsappOrderUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-xs md:text-sm font-semibold text-white hover:bg-accent-hover transition-colors"
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderError(null);
+                  setConfirmedOrder(null);
+                  setOrderModalOpen(true);
+                }}
+                className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-xs md:text-sm font-semibold text-white hover:bg-accent-hover transition-colors cursor-pointer"
               >
                 <span>Place an Order</span>
-              </a>
+              </button>
               <Link
                 href="#"
                 className="inline-flex gap-1 items-center justify-center rounded-full border border-border bg-surface px-5 py-3.5 text-xs md:text-sm font-semibold text-text-primary hover:border-accent hover:text-accent transition-colors"
@@ -495,6 +604,221 @@ export default function ProductDetailView({
           </section>
         )}
       </div>
+
+      <AnimatePresence>
+        {orderModalOpen && (
+          <motion.div
+            key="order-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-modal-title"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            onClick={() => {
+              if (!submittingOrder) {
+                setConfirmedOrder(null);
+                setOrderModalOpen(false);
+              }
+            }}
+          >
+            <motion.div
+              key="order-dialog"
+              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              transition={{ type: "spring", stiffness: 460, damping: 32 }}
+              className="w-full max-w-md rounded-3xl border border-border bg-surface p-6 text-text-primary shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <AnimatePresence mode="wait">
+                {confirmedOrder ? (
+                  <motion.div
+                    key="thank-you-view"
+                    initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -8 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="space-y-4 text-center py-2"
+                  >
+                    <motion.div
+                      initial={{ scale: 0, rotate: -25 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 520,
+                        damping: 24,
+                        delay: 0.08,
+                      }}
+                      className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white"
+                    >
+                      <Check className="h-6 w-6" />
+                    </motion.div>
+
+                    <div className="space-y-1">
+                      <h2
+                        id="order-modal-title"
+                        className="text-lg font-bold tracking-tight text-text-primary"
+                      >
+                        Thank you, {confirmedOrder.name}!
+                      </h2>
+                      <p className="text-xs text-text-secondary">
+                        Order #{confirmedOrder.orderNumber} is saved. Opening
+                        WhatsApp...
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-center gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmedOrder(null);
+                          setOrderModalOpen(false);
+                        }}
+                        className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-bg-primary px-4 text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors cursor-pointer"
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="order-form-view"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16 }}
+                    className="space-y-5"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h2
+                          id="order-modal-title"
+                          className="text-lg font-bold tracking-tight"
+                        >
+                          Complete Your Order
+                        </h2>
+                        <p className="mt-1 text-xs text-text-secondary">
+                          {product.name} ({quantity}{" "}
+                          {quantity === 1 ? "unit" : "units"}) -{" "}
+                          <span className="font-semibold text-text-primary">
+                            {formatNaira(totalPrice)}
+                          </span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={submittingOrder}
+                        onClick={() => {
+                          setConfirmedOrder(null);
+                          setOrderModalOpen(false);
+                        }}
+                        aria-label="Close order modal"
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-text-secondary hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleOrderSubmit} className="space-y-4">
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="order-customer-name"
+                          className="block text-xs font-semibold text-text-primary"
+                        >
+                          Full name
+                        </label>
+                        <input
+                          id="order-customer-name"
+                          type="text"
+                          required
+                          value={customerName}
+                          disabled={submittingOrder}
+                          onChange={(e) => setCustomerName(e.target.value)}
+                          placeholder="Enter your name"
+                          className="h-11 w-full rounded-xl border border-border bg-bg-primary px-3.5 text-sm text-text-primary placeholder:text-text-muted focus:border-text-primary focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="order-customer-phone"
+                          className="block text-xs font-semibold text-text-primary"
+                        >
+                          Phone number
+                        </label>
+                        <input
+                          id="order-customer-phone"
+                          type="tel"
+                          required
+                          value={customerPhone}
+                          disabled={submittingOrder}
+                          onChange={(e) => setCustomerPhone(e.target.value)}
+                          placeholder="e.g. 08012345678"
+                          className="h-11 w-full rounded-xl border border-border bg-bg-primary px-3.5 text-sm text-text-primary placeholder:text-text-muted focus:border-text-primary focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="order-customer-address"
+                          className="block text-xs font-semibold text-text-primary"
+                        >
+                          Delivery address / LGA
+                        </label>
+                        <textarea
+                          id="order-customer-address"
+                          rows={3}
+                          required
+                          value={customerAddress}
+                          disabled={submittingOrder}
+                          onChange={(e) => setCustomerAddress(e.target.value)}
+                          placeholder="Street, landmark, and LGA (e.g. Obio-Akpor / Port Harcourt)"
+                          className="w-full rounded-xl border border-border bg-bg-primary p-3.5 text-sm text-text-primary placeholder:text-text-muted focus:border-text-primary focus:outline-none resize-none"
+                        />
+                      </div>
+
+                      {orderError && (
+                        <p className="text-xs font-medium text-red-600">
+                          {orderError}
+                        </p>
+                      )}
+
+                      <div className="flex items-center justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          disabled={submittingOrder}
+                          onClick={() => {
+                            setConfirmedOrder(null);
+                            setOrderModalOpen(false);
+                          }}
+                          className="inline-flex h-10 items-center justify-center rounded-full border border-border bg-bg-primary px-4 text-xs font-semibold text-text-primary hover:bg-bg-secondary transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={submittingOrder}
+                          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-accent px-5 text-xs font-semibold text-white hover:bg-accent-hover transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                          {submittingOrder && (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          )}
+                          <span>
+                            {submittingOrder ? "Saving..." : "Submit Order"}
+                          </span>
+                        </button>
+                      </div>
+                    </form>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
