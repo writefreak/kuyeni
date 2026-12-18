@@ -21,14 +21,14 @@ export default async function ProductsCatalogPage() {
     ? CATEGORIES
     : (categoriesQuery.data ?? []).map((cat: any) => ({
         id: String(cat.id),
-        name: cat.name ?? "",
+        slug: cat.slug ?? "",
         summary: cat.summary ?? "",
         itemsSummary: cat.items_summary ?? cat.itemsSummary ?? "",
         image: cat.image_url || cat.image || "/blender.jpg",
         productCount: Number(cat.product_count ?? cat.productCount ?? 0),
       }));
 
-  const categoryMap = new Map(mappedCategories.map((c) => [c.id, c.name]));
+  const categoryMap = new Map(mappedCategories.map((c) => [c.id, c.slug]));
 
   const mappedProducts: ProductItem[] = productsQuery.error
     ? PRODUCTS

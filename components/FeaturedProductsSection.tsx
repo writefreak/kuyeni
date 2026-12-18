@@ -6,19 +6,15 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getStorefrontProducts } from "../app/(admin)/admin/actions";
 import ProductCard from "./home/product-card";
-import { ProductItem } from "../lib/db/types";
+import { ProductItem } from "../data/storeData";
 
 interface FeaturedProductsSectionProps {
   products?: ProductItem[];
-  selectedCategory: string;
-  onSelectCategory: (categoryId: string) => void;
   onOrderProduct: (product: ProductItem) => void;
 }
 
 export default function FeaturedProductsSection({
   products,
-  selectedCategory,
-  onSelectCategory,
 }: FeaturedProductsSectionProps) {
   const [items, setItems] = useState<ProductItem[]>(products ?? []);
   const [loading, setLoading] = useState(!products);
@@ -38,7 +34,12 @@ export default function FeaturedProductsSection({
       try {
         const res = await getStorefrontProducts();
         if (active && res.ok) {
-          setItems(res.data);
+          setItems(
+            res.data.map((item) => ({
+              ...item,
+              description: item.description ?? "",
+            })),
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -51,17 +52,12 @@ export default function FeaturedProductsSection({
     };
   }, [products]);
 
-  const productsToDisplay =
-    selectedCategory === "all"
-      ? items
-      : items.filter((p) => p.categoryId === selectedCategory);
-
-  const lastIndex = productsToDisplay.length - 1;
+  const lastIndex = items.length - 1;
 
   useEffect(() => {
     trackRef.current?.scrollTo({ left: 0 });
     setActiveIndex(0);
-  }, [selectedCategory]);
+  }, [items]);
 
   const handleScroll = () => {
     const track = trackRef.current;
@@ -123,27 +119,14 @@ export default function FeaturedProductsSection({
               />
             ))}
           </div>
-        ) : productsToDisplay.length === 0 ? (
+        ) : items.length === 0 ? (
           <div className="rounded-4xl border border-border bg-white p-10 text-center">
             <h3 className="text-base font-bold font-heading text-text-primary">
-              {selectedCategory === "all"
-                ? "No products available yet"
-                : "No products in this category"}
+              No products available yet
             </h3>
             <p className="mt-1.5 text-sm text-text-secondary max-w-md mx-auto">
-              {selectedCategory === "all"
-                ? "New items will appear here once added to the store catalog."
-                : "There are currently no listed items in this department."}
+              New items will appear here once added to the store catalog.
             </p>
-            {selectedCategory !== "all" && (
-              <button
-                type="button"
-                onClick={() => onSelectCategory("all")}
-                className="mt-4 inline-flex items-center justify-center rounded-full border border-border bg-bg-primary hover:bg-bg-secondary px-4 py-2 text-xs font-semibold text-text-primary transition-colors cursor-pointer"
-              >
-                Show all goods
-              </button>
-            )}
           </div>
         ) : (
           <>
@@ -152,7 +135,7 @@ export default function FeaturedProductsSection({
               onScroll={handleScroll}
               className="flex gap-3 overflow-x-auto overflow-y-hidden py-1 scrollbar-none [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:py-0"
             >
-              {productsToDisplay.map((product, index) => (
+              {items.map((product, index) => (
                 <motion.div
                   key={product.id}
                   initial={{ opacity: 0, y: 16 }}
@@ -178,7 +161,7 @@ export default function FeaturedProductsSection({
 
             {lastIndex > 0 && (
               <div className="mt-4 flex justify-center md:hidden">
-                {productsToDisplay.map((product, index) => (
+                {items.map((product, index) => (
                   <button
                     key={product.id}
                     type="button"

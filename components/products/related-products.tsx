@@ -52,7 +52,12 @@ export default function RelatedProductsCarousel({
       setLoading(true);
       const res = await getRelatedProducts(excludeProductId, categoryId);
       if (active && res.ok) {
-        setItems(res.data);
+        setItems(
+          res.data.map((item) => ({
+            ...item,
+            description: item.description ?? "",
+          })),
+        );
       }
       if (active) {
         setLoading(false);

@@ -1,10 +1,11 @@
 import "server-only";
 import { CategoryRow, OrderRow, ProductImageRow, ProductRow } from "./types";
 import { supabase } from "../supabase/server";
-import { CATEGORIES } from "../../data/storeData";
+import { CATEGORIES, type ProductItem } from "../../data/storeData";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LAGOS_OFFSET_MS = 60 * 60 * 1000;
+const PRODUCT_IMAGE_FALLBACK = "/images/placeholder-product.png";
 
 const PRODUCT_SELECT =
   "*, categories(name), product_images(id, product_id, image_url, storage_path, sort_order)";
@@ -12,6 +13,10 @@ const PRODUCT_SELECT =
 type ProductQueryRow = ProductRow & {
   categories: { name: string } | null;
   product_images: ProductImageRow[];
+};
+
+type CategoryQueryRow = CategoryRow & {
+  products?: { count: number }[];
 };
 
 export type ProductView = {
@@ -102,6 +107,35 @@ function toProductView(row: ProductQueryRow): ProductView {
   };
 }
 
+// Shared helper so getCategories and getCategoryBySlug apply identical image
+// fallback and product count defaults.
+function toCategoryView(row: CategoryQueryRow): CategoryView {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    summary: row.summary,
+    image:
+      row.image_url ?? CATEGORIES.find((c) => c.id === row.slug)?.image ?? null,
+    storagePath: row.storage_path,
+    productCount: row.products?.[0]?.count ?? 0,
+  };
+}
+
+export function toProductItem(view: ProductView): ProductItem {
+  return {
+    id: view.id,
+    name: view.name,
+    price: view.price,
+    category: view.categoryName,
+    categoryId: view.categoryId,
+    summary: view.summary ?? "",
+    description: view.description ?? "",
+    image: view.image ?? PRODUCT_IMAGE_FALLBACK,
+    highlights: view.highlights,
+  };
+}
+
 export async function getProducts(
   filter: { visibleOnly?: boolean; trendingOnly?: boolean } = {},
 ): Promise<ProductView[]> {
@@ -135,18 +169,33 @@ export async function getCategories(): Promise<CategoryView[]> {
     .order("name");
   if (error) throw new Error(error.message);
 
-  return (
-    (data ?? []) as (CategoryRow & { products: { count: number }[] })[]
-  ).map((row) => ({
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    summary: row.summary,
-    image:
-      row.image_url ?? CATEGORIES.find((c) => c.id === row.slug)?.image ?? null,
-    storagePath: row.storage_path,
-    productCount: row.products[0]?.count ?? 0,
-  }));
+  return ((data ?? []) as CategoryQueryRow[]).map(toCategoryView);
+}
+
+export async function getCategoryBySlug(
+  slug: string,
+): Promise<CategoryView | null> {
+  const { data, error } = await supabase
+    .from("categories")
+    .select("*, products(count)")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toCategoryView(data as CategoryQueryRow) : null;
+}
+
+export async function getProductsByCategory(
+  categoryId: string,
+): Promise<ProductView[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("category_id", categoryId)
+    .eq("is_hidden", false)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+
+  return ((data ?? []) as ProductQueryRow[]).map(toProductView);
 }
 
 export async function getOrders(): Promise<OrderView[]> {

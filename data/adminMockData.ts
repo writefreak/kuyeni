@@ -141,7 +141,7 @@ export function getOrdersPerCategory(
         total > 0 ? Math.round((orderCount / total) * 100) : 0;
       return {
         categoryId: category.id,
-        categoryName: category.name,
+        categoryName: category.slug,
         categoryImage: category.image,
         orderCount,
         sharePercent,

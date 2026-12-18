@@ -24,10 +24,14 @@ export default function Footer() {
               Making Lifestyle an Aura
             </span>
             <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
+              Premium gadgets, watches and lifestyle goods that make your
+              everyday feel special.
+            </p>
+            {/* <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
               At Kuyeni, we believe shopping should be simple, convenient and
               enjoyable, so we bring you quality fashion, accessories and
               gadgets that complement your lifestyle, all in one place.
-            </p>
+            </p> */}
           </div>
         </div>
 
@@ -42,7 +46,7 @@ export default function Footer() {
                   href="#categories"
                   className="hover:text-accent transition-colors"
                 >
-                  {cat.name}
+                  {cat.slug}
                 </a>
               </li>
             ))}

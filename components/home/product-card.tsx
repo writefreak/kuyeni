@@ -39,7 +39,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.name}
         </h3>
         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-text-secondary md:text-sm">
-          {product.summary}
+          {product.description}
         </p>
       </div>
 

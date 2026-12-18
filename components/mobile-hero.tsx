@@ -5,19 +5,20 @@ import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-const SLIDE_INTERVAL = 5500;
+const HOLD_DURATION = 200000; // Time each image stays visible before fading (18s)
+const FADE_DURATION = 1500; // How long the fade itself takes (1.5s)
 
 const slides = [
   {
-    image: "/mob1.jpg",
-    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
-  },
-  {
-    image: "/mob2.jpg",
-    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
-  },
-  {
     image: "/mobile-hero.jpg",
+    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
+  },
+  {
+    image: "/mob2.jpeg",
+    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
+  },
+  {
+    image: "/mob3.jpeg",
     alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
   },
 ];
@@ -32,7 +33,7 @@ export default function MobileHero() {
 
     const timer = setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, SLIDE_INTERVAL);
+    }, HOLD_DURATION + FADE_DURATION);
 
     return () => clearInterval(timer);
   }, [isInView]);
@@ -43,17 +44,6 @@ export default function MobileHero() {
       className="border border-gray-50 bg-white pt-32 pb-24 md:hidden"
     >
       <div className="mx-auto w-full max-w-md px-4">
-        {/* <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-center gap-2 pb-5 text-xs text-neutral-800"
-        >
-          <span className="rounded-full bg-accent/15 p-1.5 px-2.5">
-            Making Lifestyle an Aura
-          </span>
-        </motion.p> */}
-
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -110,10 +100,13 @@ export default function MobileHero() {
             <div
               key={slide.image}
               aria-hidden={!isActive}
-              className={`absolute inset-0 transition-[opacity,transform,scale] duration-1600 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+              style={{
+                transitionDuration: `${FADE_DURATION}ms`,
+              }}
+              className={`absolute inset-0 transition-opacity ease-in-out ${
                 isActive
-                  ? "z-1 scale-100 opacity-100"
-                  : "pointer-events-none z-0 scale-[1.03] opacity-0"
+                  ? "z-10 opacity-100"
+                  : "pointer-events-none z-0 opacity-0"
               }`}
             >
               <Image
@@ -130,7 +123,7 @@ export default function MobileHero() {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-2 h-32 bg-linear-to-b from-white via-white/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-white via-white/60 to-transparent"
         />
       </motion.div>
     </section>

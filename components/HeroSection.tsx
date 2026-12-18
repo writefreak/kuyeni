@@ -5,23 +5,22 @@ import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-const SLIDE_INTERVAL = 6000;
+const HOLD_DURATION = 22000; // Stay visible for 22 seconds before fading
+const FADE_DURATION = 2.2; // Slower 2.2-second crossfade
 
 const slides = [
   {
-    desktopImage: "/hero4.png",
-    mobileImage: "/mobile-hero.jpg",
-    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
-  },
-  {
     desktopImage: "/hero.jpg",
     mobileImage: "/mob1.jpg",
-    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
   },
   {
-    desktopImage: "/hero3.jpg",
-    mobileImage: "/mob2.jpg",
-    alt: "Customer unboxing verified everyday lifestyle and tech products from KUYENI",
+    desktopImage: "/hero3.jpeg",
+    // desktopImage: "/hero.jpg",
+    mobileImage: "/mob2.jpeg",
+  },
+  {
+    desktopImage: "/hero.jpeg",
+    mobileImage: "/mob3.jpeg",
   },
 ];
 
@@ -45,9 +44,12 @@ export default function HeroSection() {
   const contentY = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % slides.length);
-    }, SLIDE_INTERVAL);
+    const timer = setInterval(
+      () => {
+        setActiveIndex((current) => (current + 1) % slides.length);
+      },
+      HOLD_DURATION + FADE_DURATION * 1000,
+    );
 
     return () => clearInterval(timer);
   }, []);
@@ -90,13 +92,13 @@ export default function HeroSection() {
               key={activeIndex}
               initial={{ opacity: activeIndex === baseIndex ? 1 : 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 1, ease: "easeInOut" }}
+              transition={{ duration: FADE_DURATION, ease: "easeInOut" }}
               onAnimationComplete={() => setBaseIndex(activeIndex)}
               className="absolute inset-0"
             >
               <Image
                 src={activeSlide.mobileImage}
-                alt={activeSlide.alt}
+                alt="Kuyeni image"
                 fill
                 quality={95}
                 className="object-cover object-top md:hidden"
@@ -104,7 +106,7 @@ export default function HeroSection() {
               />
               <Image
                 src={activeSlide.desktopImage}
-                alt={activeSlide.alt}
+                alt="Kuyeni image"
                 fill
                 quality={95}
                 className="hidden md:block object-cover"

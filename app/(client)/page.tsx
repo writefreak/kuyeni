@@ -25,14 +25,8 @@ export default function HomePage() {
         {/* <TestHero /> */}
         <MobileHero />
         <HeroSection />
-        <CategoriesSection
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          durationSeconds={60}
-        />
+        <CategoriesSection />
         <FeaturedProductsSection
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
           onOrderProduct={(product) => setActiveOrderProduct(product)}
         />
         <HowItWorksSection />

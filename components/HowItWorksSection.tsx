@@ -49,9 +49,8 @@ export default function HowItWorksSection() {
             How to Order from KUYENI
           </h2>
           <p className="mt-3 text-text-secondary text-xs md:text-base leading-relaxed">
-            KUYENI connects buyers with practical, tested products across home,
-            tech, auto, and personal lifestyle without guesswork or hidden
-            charges.
+            KUYENI connects buyers with verified premium products across home,
+            tech, auto, and lifestyle - tested, sealed, and delivered with care.
           </p>
         </div>
 

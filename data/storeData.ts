@@ -1,9 +1,10 @@
 export interface CategoryItem {
   id: string;
-  name: string;
+  name?: string;
   itemsSummary: string;
   productCount: number;
   image: string;
+  slug: string;
 }
 
 export interface ProductSpec {
@@ -19,7 +20,7 @@ export interface ProductItem {
   videoUrl?: string;
   price: number;
   summary: string;
-  description?: string;
+  description: string;
   howToUse?: string[];
   whatsInTheBox?: string[];
   careNotes?: string[];
@@ -45,69 +46,74 @@ export const STORE_INFO = {
 
 export const CATEGORIES: CategoryItem[] = [
   {
+    id: "accessories",
+    slug: "Accessories",
+    itemsSummary:
+      "Premium Wristwatches, earbuds, everyday jewelry curated just for you",
+    productCount: 18,
+    image:
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "apparel",
+    slug: "Apparel",
+    itemsSummary: "Curated wardrobe pieces knitwear, premium tees",
+    productCount: 22,
+    image: "/apparel.jpeg",
+  },
+  {
+    id: "kicks",
+    slug: "Kicks",
+    itemsSummary: "Premium sneakers & runners - sealed, original",
+    productCount: 16,
+    image:
+      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+  },
+  {
+    id: "kids-play",
+    slug: "Kids & Play",
+    itemsSummary: "Premium learning toys & gifts",
+    productCount: 12,
+    image: "/kids.jpeg",
+  },
+  {
     id: "smart-tech",
-    name: "Smart Tech",
-    itemsSummary: "Smart devices, power accessories, mobile gear",
+    slug: "Smart Tech",
+    itemsSummary: "Premuim smart devices, power accessories, mobile gear",
     productCount: 14,
     image:
       "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "luxe-home-living",
-    name: "Luxe Home & Living",
-    itemsSummary: "Home accents, kitchen aids, everyday comforts",
+    slug: "Luxe Home & Living",
+    itemsSummary: `Home accents,
+premium kitchen aids, curated
+comforts`,
     productCount: 11,
     image:
       "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "travel-essentials",
-    name: "Travel Essentials",
-    itemsSummary: "Backpacks, travel adapters, compact power banks",
+    slug: "Travel Essentials",
+    itemsSummary:
+      "Premium backpacks, travel adapters, high-capacity powerbanks",
     productCount: 7,
     image: "/travel.jpg",
   },
   {
     id: "car-tech",
-    name: "Car Tech",
-    itemsSummary: "Dash cams, GPS trackers, magnetic phone mounts",
+    slug: "Car Tech",
+    itemsSummary: "Premium dash cams, car mounts, car tech",
     productCount: 9,
     image: "/cartech.jpeg",
   },
-  {
-    id: "accessories",
-    name: "Accessories",
-    itemsSummary: "Wristwatches, earbuds, everyday jewelry",
-    productCount: 18,
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "kicks",
-    name: "Kicks",
-    itemsSummary: "Everyday sneakers, running trainers, casual footwear",
-    productCount: 16,
-    image:
-      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
-  },
-  {
-    id: "apparel",
-    name: "Apparel",
-    itemsSummary: "Knitwear, breathable tees, everyday wardrobe pieces",
-    productCount: 22,
-    image: "/apparel.jpeg",
-  },
-  {
-    id: "kids-play",
-    name: "Kids & Play",
-    itemsSummary: "Building blocks, plush companions, learning sets",
-    productCount: 12,
-    image: "/kids.jpeg",
-  },
+
   {
     id: "wellness-self-care",
-    name: "Wellness & Self-Care",
-    itemsSummary: "Massagers, smart scales, self-care aids",
+    slug: "Wellness & Self-Care",
+    itemsSummary: "Premium massagers, smart scales, self-care aids",
     productCount: 10,
     image: "/wellness.jpeg",
   },

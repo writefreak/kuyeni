@@ -64,10 +64,20 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     );
   }
 
+  const normalizedProduct = {
+    ...res.data.product,
+    description: res.data.product.description ?? "",
+  };
+
+  const normalizedRelatedProducts = res.data.relatedProducts.map((item) => ({
+    ...item,
+    description: item.description ?? "",
+  }));
+
   return (
     <ProductDetailView
-      product={res.data.product}
-      relatedProducts={res.data.relatedProducts}
+      product={normalizedProduct}
+      relatedProducts={normalizedRelatedProducts}
     />
   );
 }

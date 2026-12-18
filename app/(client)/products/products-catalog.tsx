@@ -80,6 +80,16 @@ export default function ProductsCatalogClient({
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [viewMode, setViewMode] = useState<ViewMode>("cards");
 
+  const visibleCategories = useMemo(
+    () =>
+      categories.filter(
+        (cat) =>
+          cat.slug !== "uncategorized" &&
+          cat.slug.toLowerCase() !== "uncategorized",
+      ),
+    [categories],
+  );
+
   const filteredProducts = useMemo(() => {
     const normalizedSearch = searchQuery.trim().toLowerCase();
 
@@ -181,20 +191,20 @@ export default function ProductsCatalogClient({
             All
           </button>
 
-          {categories.map((cat) => {
+          {visibleCategories.map((cat) => {
             const active = selectedCategory === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
                   active
                     ? "border-accent bg-accent text-white"
                     : "border-neutral-200 bg-white text-text-secondary hover:border-accent hover:bg-accent hover:text-white"
                 }`}
               >
-                {cat.name}
+                {cat.slug}
               </button>
             );
           })}
@@ -312,7 +322,7 @@ export default function ProductsCatalogClient({
                     </h2>
 
                     <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
-                      {product.summary}
+                      {product.description}
                     </p>
 
                     <div className="mt-auto flex justify-end pt-2">
