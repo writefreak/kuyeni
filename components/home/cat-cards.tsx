@@ -26,7 +26,7 @@ export default function CatCards({
 }: CatCardsProps) {
   return (
     <article
-      className={`group relative flex h-full w-75 shrink-0 flex-col overflow-hidden rounded-4xl border bg-white text-left transition-shadow hover:shadow-md md:w-64 ${className}`}
+      className={`group relative flex h-full w-full shrink-0 flex-col overflow-hidden rounded-4xl border bg-white text-left transition-shadow hover:shadow-md md:w-64 ${className}`}
     >
       <div className="p-2.5 pb-2 md:pb-4">
         <div className="relative aspect-6/5 overflow-hidden rounded-2xl bg-slate-100 sm:aspect-3/2">

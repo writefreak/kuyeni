@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CATEGORIES, type CategoryItem } from "../data/storeData";
 import CatCards from "./home/cat-cards";
 import { getStorefrontCategories } from "../app/(admin)/admin/actions";
@@ -29,6 +29,8 @@ export default function CategoriesSection({
   const [items, setItems] = useState<CategoryItem[]>(
     (categories ?? CATEGORIES).filter(isVisibleCategory),
   );
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (categories) {
@@ -57,6 +59,34 @@ export default function CategoriesSection({
   const activeCategories =
     items.length > 0 ? items : CATEGORIES.filter(isVisibleCategory);
   const visibleCategories = activeCategories.slice(0, INITIAL_COUNT);
+  const lastIndex = visibleCategories.length - 1;
+
+  useEffect(() => {
+    trackRef.current?.scrollTo({ left: 0 });
+    setActiveIndex(0);
+  }, [visibleCategories.length]);
+
+  const handleScroll = () => {
+    const track = trackRef.current;
+    if (!track || lastIndex <= 0) return;
+
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    if (maxScroll <= 0) return;
+
+    setActiveIndex(Math.round((track.scrollLeft / maxScroll) * lastIndex));
+  };
+
+  const scrollToIndex = (index: number) => {
+    const track = trackRef.current;
+    if (!track || lastIndex <= 0) return;
+
+    const maxScroll = track.scrollWidth - track.clientWidth;
+
+    track.scrollTo({
+      left: (index / lastIndex) * maxScroll,
+      behavior: "smooth",
+    });
+  };
 
   const handleAction = (categoryId: string) => {
     const target = visibleCategories.find((item) => item.id === categoryId);
@@ -91,9 +121,13 @@ export default function CategoriesSection({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+        <div
+          ref={trackRef}
+          onScroll={handleScroll}
+          className="flex gap-3 overflow-x-auto overflow-y-hidden py-1 scrollbar-none [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 md:overflow-visible md:py-0"
+        >
           {visibleCategories.map((category) => (
-            <div key={category.id} className="h-full w-full">
+            <div key={category.id} className="w-72 shrink-0 md:w-auto h-full">
               <CatCards
                 id={category.id}
                 title={category.name ?? ""}
@@ -106,12 +140,35 @@ export default function CategoriesSection({
           ))}
         </div>
 
+        {lastIndex > 0 && (
+          <div className="mt-4 flex justify-center md:hidden">
+            {visibleCategories.map((category, index) => (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => scrollToIndex(index)}
+                aria-label={`Show ${category.name}`}
+                aria-current={index === activeIndex}
+                className="p-1 cursor-pointer"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    index === activeIndex
+                      ? "w-5 bg-accent"
+                      : "w-1.5 bg-text-muted/40"
+                  }`}
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="mt-8 md:hidden flex justify-center">
           <Link
             href="/category"
             className="inline-flex items-center underline text-accent text-sm font-semibold"
           >
-            View all categories
+            Explore all categories
             <ArrowUpRight className="size-4" />
           </Link>
         </div>
