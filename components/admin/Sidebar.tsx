@@ -102,15 +102,19 @@ export default function Sidebar({
                   <motion.span
                     layoutId="admin-sidebar-active-pill"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-2xl bg-accent-soft border border-accent/25"
+                    className="absolute inset-0 rounded-2xl bg-accent border border-accent/25"
                   />
                 ) : null}
                 <Icon
                   className={`relative z-10 h-4 w-4 shrink-0 ${
-                    active ? "text-accent" : "text-text-muted"
+                    active ? "text-white" : "text-text-muted"
                   }`}
                 />
-                <span className="relative z-10">{item.label}</span>
+                <span
+                  className={`relative z-10 ${active ? "text-white" : "text-text-muted"}`}
+                >
+                  {item.label}
+                </span>
               </Link>
             );
           })}

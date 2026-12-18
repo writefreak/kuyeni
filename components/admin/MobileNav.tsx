@@ -10,8 +10,11 @@ import {
   FolderTree,
   LayoutDashboard,
   LogOut,
+  Megaphone,
+  Menu,
   Package,
   ShoppingBag,
+  X,
 } from "lucide-react";
 import { useClerk, useUser } from "@clerk/nextjs";
 
@@ -21,13 +24,19 @@ const NAV_ITEMS = [
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Exchange Rates", href: "/admin/rates", icon: CircleDollarSign },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
+  { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
 ];
+
+const SHEET_EASE = [0.32, 0.72, 0, 1] as const;
 
 export default function MobileNav() {
   const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
+
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
   const initials = email.slice(0, 2).toUpperCase();
 
@@ -46,9 +55,7 @@ export default function MobileNav() {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setProfileOpen(false);
-      }
+      if (event.key === "Escape") setProfileOpen(false);
     }
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -61,7 +68,23 @@ export default function MobileNav() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [profileOpen]);
-  const { signOut } = useClerk();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   async function handleLogout() {
     setProfileOpen(false);
@@ -81,75 +104,122 @@ export default function MobileNav() {
           />
         </Link>
 
-        <div ref={profileRef} className="relative">
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Open profile menu"
-            aria-haspopup="menu"
-            aria-expanded={profileOpen}
-            onClick={() => setProfileOpen((prev) => !prev)}
-            className="relative block h-11 w-11 text-white font-bold text-base cursor-pointer overflow-hidden rounded-full border border-border bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            aria-label="Open admin menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
-            {isLoaded ? initials : ""}
+            <Menu className="h-5 w-5" />
           </button>
 
-          <AnimatePresence>
-            {profileOpen && (
-              <motion.div
-                role="menu"
-                initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                transition={{ duration: 0.15 }}
-                className="absolute right-0 top-full mt-2 w-44 origin-top-right rounded-2xl border border-border bg-surface p-1.5 shadow-sm"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={handleLogout}
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+          <div ref={profileRef} className="relative">
+            <button
+              type="button"
+              aria-label="Open profile menu"
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              onClick={() => setProfileOpen((prev) => !prev)}
+              className="relative block h-11 w-11 cursor-pointer overflow-hidden rounded-full border border-border bg-accent text-base font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            >
+              {isLoaded ? initials : ""}
+            </button>
+
+            <AnimatePresence>
+              {profileOpen && (
+                <motion.div
+                  role="menu"
+                  initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 top-full mt-2 w-44 origin-top-right border border-border bg-surface p-1.5 shadow-sm"
                 >
-                  <LogOut className="h-4 w-4" />
-                  Log out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </header>
 
-      <nav
-        aria-label="Admin mobile navigation"
-        className="lg:hidden fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-5 rounded-full border border-border bg-surface/90 p-1.5 shadow-sm backdrop-blur-md"
-      >
-        {NAV_ITEMS.map((item) => {
-          const active = isActive(item.href);
-          const Icon = item.icon;
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              aria-hidden="true"
+              onClick={() => setMenuOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="lg:hidden fixed inset-0 z-40 bg-black/30"
+            />
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-label={item.label}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 rounded-full py-3 text-[10px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary ${
-                active
-                  ? "text-white"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Admin navigation"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.35, ease: SHEET_EASE }}
+              className="lg:hidden fixed inset-y-0 right-0 z-50 flex w-[78%] max-w-xs flex-col rounded-l-3xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] shadow-lg"
             >
-              {active && (
-                <motion.span
-                  layoutId="admin-mobile-tab-pill"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  className="absolute inset-0 rounded-full bg-accent"
-                />
-              )}
-              <Icon className="relative z-10 h-4 w-4" />
-            </Link>
-          );
-        })}
-      </nav>
+              <div className="mb-4 flex items-center justify-between pt-10">
+                <p className="px-1 text-sm font-medium text-text-primary">
+                  Menu
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close admin menu"
+                  className="rounded-full p-2 text-text-secondary transition-colors hover:bg-bg-secondary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <nav
+                aria-label="Admin navigation links"
+                className="flex flex-col gap-1"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const active = isActive(item.href);
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMenuOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                        active
+                          ? "bg-accent text-white"
+                          : "text-text-primary hover:bg-bg-secondary"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 }

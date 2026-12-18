@@ -144,7 +144,7 @@ export function AnnouncementsManager({
   const featuredCount = items.filter((i) => i.isFeatured).length;
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6">
       {/* Create form */}
       <form
         ref={formRef}

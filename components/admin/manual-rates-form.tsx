@@ -90,7 +90,7 @@ export function ManualRatesForm({
   }, [state, showToast]);
 
   return (
-    <div className="pb-20">
+    <div className="">
       <form
         action={formAction}
         className="rounded-3xl border border-border bg-surface p-4 text-left sm:rounded-4xl sm:p-6"

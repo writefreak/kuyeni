@@ -243,7 +243,7 @@ export default function CategoriesManager({
   }
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6">
       <form
         onSubmit={handleAddCategory}
         className="rounded-4xl border border-border bg-white p-5 sm:p-6 space-y-5"

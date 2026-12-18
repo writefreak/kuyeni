@@ -213,7 +213,7 @@ export default function ProductsListClient({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-3 pb-20">
+        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-3">
           {filteredProducts.map((product) => {
             const isToggling = togglingIds.includes(product.id);
 
