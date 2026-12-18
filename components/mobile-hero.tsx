@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 200000; // Time each image stays visible before fading (18s)
-const FADE_DURATION = 1500; // How long the fade itself takes (1.5s)
+const HOLD_DURATION = 200000;
+const FADE_DURATION = 1500;
 
 const slides = [
   {
@@ -23,7 +24,7 @@ const slides = [
   },
 ];
 
-export default function MobileHero() {
+export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -41,7 +42,7 @@ export default function MobileHero() {
   return (
     <section
       ref={sectionRef}
-      className="border border-gray-50 bg-white pt-32 pb-24 md:hidden"
+      className="relative flex flex-col border border-gray-50 bg-white pt-32 md:hidden"
     >
       <div className="mx-auto w-full max-w-md px-4">
         <motion.h1
@@ -91,7 +92,7 @@ export default function MobileHero() {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-        className="relative isolate mt-3 aspect-4/5 max-h-105 w-full overflow-hidden rounded-b-2xl bg-white"
+        className="relative isolate mt-3 aspect-4/5 max-h-105 w-full overflow-hidden bg-white"
       >
         {slides.map((slide, index) => {
           const isActive = index === activeIndex;
@@ -126,6 +127,10 @@ export default function MobileHero() {
           className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-white via-white/60 to-transparent"
         />
       </motion.div>
+
+      <div className="relative z-20 mt-auto w-full">
+        <RateTicker rates={rates} />
+      </div>
     </section>
   );
 }

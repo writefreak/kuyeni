@@ -313,3 +313,17 @@ h6 {
     font-family: var(--font-heading);
   }
 }
+@keyframes kufabi-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[kufabi-marquee_24s_linear_infinite\] {
+    animation: none;
+  }
+}

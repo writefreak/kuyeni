@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { KufabiRateTicker } from "../../components/rate-ticker";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -39,6 +40,7 @@ export default function ClientLayout({
 }>) {
   return (
     <>
+      {/* <KufabiRateTicker /> */}
       <Navbar />
       {children}
       <Footer />

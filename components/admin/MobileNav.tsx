@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  CircleDollarSign,
   FolderTree,
   LayoutDashboard,
   LogOut,
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { label: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
   { label: "Products", href: "/admin/products", icon: Package },
+  { label: "Exchange Rates", href: "/admin/rates", icon: CircleDollarSign },
   { label: "Categories", href: "/admin/categories", icon: FolderTree },
 ];
 
@@ -118,7 +120,7 @@ export default function MobileNav() {
 
       <nav
         aria-label="Admin mobile navigation"
-        className="lg:hidden fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-4 rounded-full border border-border bg-surface/90 p-1.5 shadow-sm backdrop-blur-md"
+        className="lg:hidden fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto grid max-w-md grid-cols-5 rounded-full border border-border bg-surface/90 p-1.5 shadow-sm backdrop-blur-md"
       >
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.href);

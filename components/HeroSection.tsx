@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 22000; // Stay visible for 22 seconds before fading
-const FADE_DURATION = 2.2; // Slower 2.2-second crossfade
+const HOLD_DURATION = 22000;
+const FADE_DURATION = 2.2;
 
 const slides = [
   {
@@ -15,7 +16,6 @@ const slides = [
   },
   {
     desktopImage: "/hero3.jpeg",
-    // desktopImage: "/hero.jpg",
     mobileImage: "/mob2.jpeg",
   },
   {
@@ -24,7 +24,7 @@ const slides = [
   },
 ];
 
-export default function HeroSection() {
+export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [baseIndex, setBaseIndex] = useState(0);
@@ -63,7 +63,6 @@ export default function HeroSection() {
       className="md:block hidden relative pb-14 md:pb-0"
     >
       <div className="relative min-h-[64svh] sm:min-h-[70svh] md:min-h-dvh flex flex-col md:overflow-hidden bg-[#fffff8]">
-        {/* Clipped background wrapper so the parallax image never spills below the hero boundary while the overlapping card can */}
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
             style={{ y: mediaY }}
@@ -115,13 +114,11 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* Mobile bottom-to-top gradient behind the lower area and card */}
           <div
             aria-hidden="true"
             className="md:hidden absolute inset-0 bg-linear-to-t from-[#fffff8] from-15% via-[#fffff8]/70 via-45% to-transparent to-75%"
           />
 
-          {/* Desktop horizontal fade */}
           <div
             aria-hidden="true"
             className="hidden md:block absolute inset-0 bg-linear-to-r from-[#fffff8] from-25% via-[#fffff8]/70 via-42% to-transparent to-62%"
@@ -152,7 +149,6 @@ export default function HeroSection() {
               Modern Living
             </motion.h1>
 
-            {/* White card straddling the bottom edge on mobile only, transparent wrapper on desktop */}
             <div className="translate-y-1/2 md:translate-y-0 bg-white md:bg-transparent rounded-2xl md:rounded-none p-5 md:p-0 shadow-md border border-neutral-900/8 md:border-none md:shadow-none">
               <motion.p
                 initial={{ opacity: 0, y: 28 }}
@@ -202,6 +198,10 @@ export default function HeroSection() {
             </div>
           </motion.div>
         </motion.div>
+
+        <div className="relative z-20 mt-auto w-full">
+          <RateTicker rates={rates} />
+        </div>
       </div>
     </section>
   );

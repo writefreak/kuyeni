@@ -287,7 +287,7 @@ export default function ProductsListClient({
                           : ""
                       }`}
                     />
-                    <span className="hidden sm:inline">Trending</span>
+                    <span className="hidden ">Trending</span>
                   </button>
 
                   <Link
@@ -296,7 +296,7 @@ export default function ProductsListClient({
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface hover:bg-bg-secondary text-xs font-semibold text-text-primary transition-colors sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
                   >
                     <Pencil className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Edit</span>
+                    <span className="hidden ">Edit</span>
                   </Link>
 
                   <button
@@ -307,7 +307,7 @@ export default function ProductsListClient({
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-red-600 text-xs font-medium text-white transition-colors hover:bg-red-400 cursor-pointer disabled:opacity-50 sm:h-auto sm:w-auto sm:gap-1.5 sm:px-3.5 sm:py-2.5"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Delete</span>
+                    <span className="hidden ">Delete</span>
                   </button>
                 </div>
               </article>
