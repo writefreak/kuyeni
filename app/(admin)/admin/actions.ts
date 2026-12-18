@@ -43,8 +43,19 @@ const nullable = (value: string) => value.trim() || null;
 const cleanList = (items: string[]) =>
   items.map((item) => item.trim()).filter(Boolean);
 
+// function message(error: { code?: string; message: string }) {
+//   return error.code === "23505" ? "That name is already in use" : error.message;
+// }
+
 function message(error: { code?: string; message: string }) {
-  return error.code === "23505" ? "That name is already in use" : error.message;
+  if (error.code === "23505") return "That name is already in use";
+  if (
+    error.code === "23503" ||
+    error.message.toLowerCase().includes("foreign key")
+  ) {
+    return "This item cannot be deleted because it is linked to existing orders. Hide it instead if you want to stop offering it.";
+  }
+  return error.message;
 }
 
 function slugify(value: string) {
@@ -482,6 +493,30 @@ export async function getStorefrontProducts(): Promise<
   return { ok: true, data: mapped };
 }
 
+// export async function deleteProduct(id: string): Promise<ActionResult<null>> {
+//   const { data: images, error: readError } = await supabase
+//     .from("product_images")
+//     .select("storage_path")
+//     .eq("product_id", id);
+//   if (readError) return fail(readError.message);
+
+//   const { error } = await supabase.from("products").delete().eq("id", id);
+//   if (error) return fail(message(error));
+
+//   const storagePaths = (images ?? [])
+//     .map((row) => row.storage_path)
+//     .filter((path): path is string => Boolean(path));
+
+//   if (storagePaths.length > 0) {
+//     await Promise.all(
+//       storagePaths.map((path) => removeStoredFile("product-images", path)),
+//     );
+//   }
+
+//   refresh();
+//   return { ok: true, data: null };
+// }
+
 export async function deleteProduct(id: string): Promise<ActionResult<null>> {
   const { data: images, error: readError } = await supabase
     .from("product_images")
@@ -490,7 +525,17 @@ export async function deleteProduct(id: string): Promise<ActionResult<null>> {
   if (readError) return fail(readError.message);
 
   const { error } = await supabase.from("products").delete().eq("id", id);
-  if (error) return fail(message(error));
+  if (error) {
+    if (
+      error.code === "23503" ||
+      error.message.toLowerCase().includes("foreign key")
+    ) {
+      return fail(
+        "This product cannot be deleted because it has already been ordered. Hide it instead to remove it from the store.",
+      );
+    }
+    return fail(message(error));
+  }
 
   const storagePaths = (images ?? [])
     .map((row) => row.storage_path)
@@ -505,7 +550,6 @@ export async function deleteProduct(id: string): Promise<ActionResult<null>> {
   refresh();
   return { ok: true, data: null };
 }
-
 export interface ProductDetailPayload {
   product: ProductItem;
   relatedProducts: ProductItem[];

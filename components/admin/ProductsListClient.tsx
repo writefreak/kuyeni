@@ -27,6 +27,21 @@ export interface AdminProductListItem {
 interface ProductsListClientProps {
   initialProducts: AdminProductListItem[];
 }
+function getDeleteErrorMessage(rawError?: string): string {
+  const normalized = (rawError ?? "").toLowerCase();
+
+  if (
+    normalized.includes("23503") ||
+    normalized.includes("p2003") ||
+    normalized.includes("foreign key") ||
+    normalized.includes("violates foreign key constraint") ||
+    normalized.includes("order")
+  ) {
+    return "This product cannot be deleted because it has already been ordered. Hide it from the storefront instead if you want to stop selling it.";
+  }
+
+  return rawError || "Could not delete product. Please try again.";
+}
 
 export default function ProductsListClient({
   initialProducts,
@@ -58,6 +73,28 @@ export default function ProductsListClient({
     );
   }, [products, searchQuery]);
 
+  // async function handleConfirmDelete() {
+  //   if (!pendingDelete || deleting) return;
+
+  //   const target = pendingDelete;
+  //   setDeleting(true);
+  //   try {
+  //     const result = await deleteProduct(target.id);
+  //     setPendingDelete(null);
+
+  //     if (!result.ok) {
+  //       showToast("error", result.error);
+  //       return;
+  //     }
+
+  //     setProducts((prev) => prev.filter((item) => item.id !== target.id));
+  //     showToast("success", "Product deleted");
+  //     router.refresh();
+  //   } finally {
+  //     setDeleting(false);
+  //   }
+  // }
+
   async function handleConfirmDelete() {
     if (!pendingDelete || deleting) return;
 
@@ -68,7 +105,7 @@ export default function ProductsListClient({
       setPendingDelete(null);
 
       if (!result.ok) {
-        showToast("error", result.error);
+        showToast("error", getDeleteErrorMessage(result.error));
         return;
       }
 
