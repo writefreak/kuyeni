@@ -96,7 +96,7 @@ export default function CategoriesSection({
             <div key={category.id} className="h-full w-full">
               <CatCards
                 id={category.id}
-                title={category.slug}
+                title={category.name ?? ""}
                 description={category.itemsSummary}
                 imageSrc={category.image}
                 badgeText={`${category.productCount} items`}
