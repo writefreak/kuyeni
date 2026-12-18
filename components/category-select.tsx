@@ -23,7 +23,10 @@ export default function CategorySelect({
 
   const options: { id: string; name: string }[] = [
     { id: "all", name: "All" },
-    ...categories,
+    ...categories.map((category) => ({
+      id: category.id,
+      name: category.name ?? category.slug ?? "",
+    })),
   ];
   const selected = options.find((option) => option.id === value) ?? options[0];
 
