@@ -24,7 +24,7 @@ function toFormProduct(product: ProductView): AdminProduct {
     name: product.name,
     category: product.categoryName,
     categoryId: product.categoryId,
-    description: product.description ?? undefined,
+    description: product.description ?? "",
     summary: product.summary ?? product.description ?? "",
     badge: product.badge ?? undefined,
     videoUrl: product.videoUrl ?? undefined,
