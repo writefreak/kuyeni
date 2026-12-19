@@ -6,21 +6,27 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 22000;
-const FADE_DURATION = 2.2;
+const HOLD_DURATION = 25000;
+const FADE_DURATION = 4;
 
 const slides = [
   {
     desktopImage: "/hero.jpg",
     mobileImage: "/mob1.jpg",
+    desktopPosition: "object-center",
+    mobilePosition: "object-[58%_top]",
   },
   {
     desktopImage: "/hero3.jpeg",
     mobileImage: "/mob2.jpeg",
+    desktopPosition: "object-[62%_center]",
+    mobilePosition: "object-[58%_top]",
   },
   {
     desktopImage: "/hero.jpeg",
     mobileImage: "/mob3.jpeg",
+    desktopPosition: "object-[62%_center]",
+    mobilePosition: "object-[58%_top]",
   },
 ];
 
@@ -74,7 +80,7 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
               fill
               priority
               quality={95}
-              className="object-cover object-top md:hidden"
+              className={`object-cover md:hidden ${baseSlide.mobilePosition}`}
               sizes="100vw"
             />
             <Image
@@ -83,7 +89,7 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
               fill
               priority
               quality={95}
-              className="hidden md:block object-cover"
+              className={`hidden md:block object-cover ${baseSlide.desktopPosition}`}
               sizes="100vw"
             />
 
@@ -100,7 +106,7 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
                 alt="Kuyeni image"
                 fill
                 quality={95}
-                className="object-cover object-top md:hidden"
+                className={`object-cover md:hidden ${activeSlide.mobilePosition}`}
                 sizes="100vw"
               />
               <Image
@@ -108,7 +114,7 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
                 alt="Kuyeni image"
                 fill
                 quality={95}
-                className="hidden md:block object-cover"
+                className={`hidden md:block object-cover ${activeSlide.desktopPosition}`}
                 sizes="100vw"
               />
             </motion.div>
