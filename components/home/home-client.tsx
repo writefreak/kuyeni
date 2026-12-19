@@ -30,8 +30,8 @@ export function HomeClient({
       <main className="flex-1">
         <MobileHero rates={rates} />
         <HeroSection rates={rates} />
-        <CategoriesSection />
         <AnnouncementBar data={announcements} />
+        <CategoriesSection />
         <FeaturedProductsSection
           onOrderProduct={(product) => setActiveOrderProduct(product)}
         />

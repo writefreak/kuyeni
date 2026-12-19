@@ -9,8 +9,6 @@ export interface AnnouncementItem {
   linkHref: string | null;
   sortOrder: number;
   isFeatured: boolean;
-  startsAt: string | null;
-  expiresAt: string | null;
   updatedAt: string;
 }
 
@@ -37,8 +35,6 @@ function mapRow(row: {
   link_href: string | null;
   sort_order: number;
   is_featured: boolean;
-  starts_at: string | null;
-  expires_at: string | null;
   updated_at: string;
 }): AnnouncementItem {
   return {
@@ -48,26 +44,8 @@ function mapRow(row: {
     linkHref: row.link_href,
     sortOrder: row.sort_order,
     isFeatured: row.is_featured,
-    startsAt: row.starts_at,
-    expiresAt: row.expires_at,
     updatedAt: row.updated_at,
   };
-}
-
-function isWithinSchedule(
-  startsAt: string | null,
-  expiresAt: string | null,
-  nowMs: number,
-): boolean {
-  if (startsAt) {
-    const startMs = Date.parse(startsAt);
-    if (!Number.isNaN(startMs) && startMs > nowMs) return false;
-  }
-  if (expiresAt) {
-    const endMs = Date.parse(expiresAt);
-    if (!Number.isNaN(endMs) && endMs <= nowMs) return false;
-  }
-  return true;
 }
 
 export async function getStorefrontAnnouncements(): Promise<AnnouncementsPayload> {
@@ -83,7 +61,7 @@ export async function getStorefrontAnnouncements(): Promise<AnnouncementsPayload
     anonSupabase
       .from("announcements")
       .select(
-        "id, message, link_label, link_href, sort_order, is_featured, starts_at, expires_at, updated_at",
+        "id, message, link_label, link_href, sort_order, is_featured, updated_at",
       )
       .eq("is_featured", true)
       .order("sort_order", { ascending: true })
@@ -101,14 +79,9 @@ export async function getStorefrontAnnouncements(): Promise<AnnouncementsPayload
     return { showBar: settingsData?.show_bar ?? true, items: [] };
   }
 
-  const nowMs = Date.now();
-  const items = (rows ?? [])
-    .map(mapRow)
-    .filter((item) => isWithinSchedule(item.startsAt, item.expiresAt, nowMs));
-
   return {
     showBar: settingsData?.show_bar ?? true,
-    items,
+    items: (rows ?? []).map(mapRow),
   };
 }
 
@@ -124,7 +97,7 @@ export async function getAdminAnnouncementsState(): Promise<AnnouncementsPayload
     adminDb
       .from("announcements")
       .select(
-        "id, message, link_label, link_href, sort_order, is_featured, starts_at, expires_at, updated_at",
+        "id, message, link_label, link_href, sort_order, is_featured, updated_at",
       )
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false }),
