@@ -92,7 +92,8 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-        className="relative isolate mt-3 aspect-4/5 max-h-[320px] w-full overflow-hidden bg-white"
+        // className="relative isolate mt-3 aspect-4/5 max-h-[320px] w-full overflow-hidden bg-white"
+        className="relative isolate mt-3 aspect-4/5 max-h-105 w-full overflow-hidden bg-white"
       >
         {slides.map((slide, index) => {
           const isActive = index === activeIndex;
