@@ -43,13 +43,12 @@
 //   );
 // }
 
-
 import type { Metadata } from "next";
 import { requireAdmin } from "../../lib/auth/requireAdmin";
 
 export const metadata: Metadata = {
-  title: "KUYENI Store Admin",
-  description: "Store operations and catalog management interface for KUYENI.",
+  title: "YEKARA Store Admin",
+  description: "Store operations and catalog management interface for YEKARA.",
   robots: {
     index: false,
     follow: false,
