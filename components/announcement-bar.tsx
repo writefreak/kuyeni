@@ -59,35 +59,37 @@ export function AnnouncementBar({ data }: { data: AnnouncementsPayload }) {
       onBlur={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className="relative z-30 w-full border-y border-neutral-900/10 bg-[#0b1f4b] text-white"
+      className="relative z-30 w-full py-18 md:py-22"
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-2.5 sm:px-6 md:px-10 md:py-3">
-        <div className="relative min-w-0 flex-1 overflow-hidden">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${safeIndex}-${current.id ?? ""}`}
-              initial={{ opacity: 0, x: 28, skewX: -6 }}
-              animate={{ opacity: 1, x: 0, skewX: 0 }}
-              exit={{ opacity: 0, x: -36, skewX: -8 }}
-              transition={{
-                duration: 0.24,
-                ease: [0.2, 0.9, 0.3, 1],
-              }}
-              className="mx-auto flex max-w-3xl flex-col items-center justify-center gap-1 text-center sm:flex-row sm:gap-2.5"
-            >
-              <p className="text-[11px] font-medium leading-snug text-white/95 sm:text-xs md:text-[13px] md:leading-relaxed">
-                {current.message}
-              </p>
-              {current.linkHref && (
-                <a
-                  href={current.linkHref}
-                  className="shrink-0 rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white transition-colors hover:bg-white/25 sm:text-xs"
-                >
-                  {current.linkLabel || "Learn more"}
-                </a>
-              )}
-            </motion.div>
-          </AnimatePresence>
+      <div className="w-full border-y border-orange-950/60 bg-linear-to-r from-[#5a2208] via-[#7c320c] to-[#4a1c06] text-center text-white">
+        <div className="px-4 py-4 sm:px-5 sm:py-5">
+          <div className="relative min-w-0 overflow-hidden">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${safeIndex}-${current.id ?? ""}`}
+                initial={{ opacity: 0, x: 28, skewX: -6 }}
+                animate={{ opacity: 1, x: 0, skewX: 0 }}
+                exit={{ opacity: 0, x: -36, skewX: -8 }}
+                transition={{
+                  duration: 0.24,
+                  ease: [0.2, 0.9, 0.3, 1],
+                }}
+                className="flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4"
+              >
+                <p className="text-[11px] font-medium leading-snug text-white sm:text-xs md:text-[13px] md:leading-relaxed">
+                  {current.message}
+                </p>
+                {current.linkHref && (
+                  <a
+                    href={current.linkHref}
+                    className="shrink-0 bg-red-600 px-2.5 py-0.5 text-[10px] font-semibold text-white transition-colors hover:bg-red-500 sm:text-xs"
+                  >
+                    {current.linkLabel || "Learn more"}
+                  </a>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>
