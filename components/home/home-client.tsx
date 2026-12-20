@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ProductItem } from "../../data/storeData";
-import { ExchangeRatesData } from "../rate-ticker";
+import { ExchangeRatesData, RateTicker } from "../rate-ticker";
 import type { AnnouncementsPayload } from "../../lib/announcements";
 import MobileHero from "../mobile-hero";
 import HeroSection from "../HeroSection";
@@ -28,10 +28,13 @@ export function HomeClient({
   return (
     <div className="flex flex-col bg-bg-primary text-text-primary">
       <main className="flex-1">
+        <div className="relative z-20 w-full md:hidden">
+          <RateTicker rates={rates} />
+        </div>
         <MobileHero rates={rates} />
         <HeroSection rates={rates} />
-        <AnnouncementBar data={announcements} />
         <CategoriesSection />
+        <AnnouncementBar data={announcements} />
         <FeaturedProductsSection
           onOrderProduct={(product) => setActiveOrderProduct(product)}
         />

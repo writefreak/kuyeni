@@ -69,6 +69,9 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
       className="md:block hidden relative pb-14 md:pb-0"
     >
       <div className="relative min-h-[64svh] sm:min-h-[70svh] md:min-h-dvh flex flex-col md:overflow-hidden bg-[#fffff8]">
+        <div className="relative z-20  w-full">
+          <RateTicker rates={rates} />
+        </div>
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
             style={{ y: mediaY }}
@@ -204,10 +207,6 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
             </div>
           </motion.div>
         </motion.div>
-
-        <div className="relative z-20 mt-auto w-full">
-          <RateTicker rates={rates} />
-        </div>
       </div>
     </section>
   );

@@ -8,13 +8,5 @@ export default async function HomePage() {
   const rates = await getExchangeRates();
   const announcements = await getStorefrontAnnouncements();
 
-  return (
-    <HomeClient
-      announcements={announcements}
-      rates={{
-        usdToNgn: rates.usdToNgn,
-        cnyToNgn: rates.cnyToNgn,
-      }}
-    />
-  );
+  return <HomeClient announcements={announcements} rates={rates} />;
 }

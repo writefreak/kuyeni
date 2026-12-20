@@ -40,10 +40,10 @@ export default function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 lg:px-8">
+    <header className="absolute top-12 inset-x-0 z-40 px-4 sm:px-6 lg:px-8">
       <nav
         aria-label="Primary Navigation"
-        className="max-w-6xl md:max-w-3xl md:border-none border border-gray-400 mx-auto liquid-glass rounded-full px-5 py-3 md:py-2 flex items-center justify-between"
+        className="max-w-6xl md:max-w-3xl md:border-none border border-gray-400 mx-auto liquid-glass rounded-full px-3 py-2 md:py-1 flex items-center justify-between"
       >
         <a
           href="/"

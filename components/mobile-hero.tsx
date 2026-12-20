@@ -128,10 +128,6 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
           className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-white via-white/60 to-transparent"
         />
       </motion.div>
-
-      <div className="relative z-20 mt-auto w-full">
-        <RateTicker rates={rates} />
-      </div>
     </section>
   );
 }
