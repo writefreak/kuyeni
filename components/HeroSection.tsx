@@ -6,7 +6,7 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 25000;
+const HOLD_DURATION = 18000;
 const FADE_DURATION = 4;
 
 const slides = [

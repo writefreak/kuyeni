@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
+import type { ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 200000;
-const FADE_DURATION = 1500;
+const HOLD_DURATION = 18000;
+const FADE_DURATION = 4;
 
 const slides = [
   {
@@ -26,25 +26,46 @@ const slides = [
 
 export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [baseIndex, setBaseIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    mass: 0.2,
+  });
+
+  const mediaY = useTransform(smoothProgress, [0, 1], ["0%", "14%"]);
+  const contentY = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
   useEffect(() => {
-    if (!isInView) return;
-
-    const timer = setInterval(() => {
-      setActiveIndex((current) => (current + 1) % slides.length);
-    }, HOLD_DURATION + FADE_DURATION);
+    const timer = setInterval(
+      () => {
+        setActiveIndex((current) => (current + 1) % slides.length);
+      },
+      HOLD_DURATION + FADE_DURATION * 1000,
+    );
 
     return () => clearInterval(timer);
-  }, [isInView]);
+  }, []);
+
+  const baseSlide = slides[baseIndex];
+  const activeSlide = slides[activeIndex];
 
   return (
     <section
       ref={sectionRef}
       className="relative flex flex-col border border-gray-50 bg-white pt-32 md:hidden"
     >
-      <div className="mx-auto w-full max-w-md px-4">
+      <motion.div
+        style={{ y: contentY }}
+        className="mx-auto w-full max-w-md px-4"
+      >
         <motion.h1
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -86,42 +107,46 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
             View Categories
           </a>
         </motion.div>
-      </div>
+      </motion.div>
 
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
-        // className="relative isolate mt-3 aspect-4/5 max-h-[320px] w-full overflow-hidden bg-white"
         className="relative isolate mt-3 aspect-4/5 max-h-105 w-full overflow-hidden bg-white"
       >
-        {slides.map((slide, index) => {
-          const isActive = index === activeIndex;
+        <motion.div
+          style={{ y: mediaY }}
+          className="absolute -inset-y-12 inset-x-0 will-change-transform"
+        >
+          <Image
+            src={baseSlide.image}
+            alt=""
+            fill
+            priority
+            quality={95}
+            className="object-cover object-top"
+            sizes="100vw"
+          />
 
-          return (
-            <div
-              key={slide.image}
-              aria-hidden={!isActive}
-              style={{
-                transitionDuration: `${FADE_DURATION}ms`,
-              }}
-              className={`absolute inset-0 transition-opacity ease-in-out ${
-                isActive
-                  ? "z-10 opacity-100"
-                  : "pointer-events-none z-0 opacity-0"
-              }`}
-            >
-              <Image
-                src={slide.image}
-                alt={slide.alt}
-                fill
-                priority={index === 0}
-                sizes="100vw"
-                className="object-cover object-top"
-              />
-            </div>
-          );
-        })}
+          <motion.div
+            key={activeIndex}
+            initial={{ opacity: activeIndex === baseIndex ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: FADE_DURATION, ease: "easeInOut" }}
+            onAnimationComplete={() => setBaseIndex(activeIndex)}
+            className="absolute inset-0"
+          >
+            <Image
+              src={activeSlide.image}
+              alt={activeSlide.alt}
+              fill
+              quality={95}
+              className="object-cover object-top"
+              sizes="100vw"
+            />
+          </motion.div>
+        </motion.div>
 
         <div
           aria-hidden="true"

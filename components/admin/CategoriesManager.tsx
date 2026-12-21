@@ -34,7 +34,7 @@ const STORE_FALLBACK_IMAGES = CATEGORIES.map((item) => item.image).filter(
 );
 
 const inputClass =
-  "h-11 w-full rounded-2xl border border-border bg-bg-primary px-3.5 text-base md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
+  "h-11 w-full rounded-2xl border border-border bg-bg-primary px-3.5 text-xs md:text-sm text-text-primary placeholder:text-text-muted transition-colors hover:border-text-secondary focus:border-text-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-text-primary/15";
 
 export default function CategoriesManager({
   initialCategories,

@@ -77,7 +77,7 @@ export default function OrdersTable({
 
   return (
     <>
-      <div className="space-y-3 md:hidden pb-25">
+      <div className="space-y-3 md:hidden ">
         {localOrders.map((order) => (
           <div
             key={order.id}
@@ -143,11 +143,11 @@ export default function OrdersTable({
               <div className="flex flex-1 flex-col px-4 pb-2 sm:pt-1">
                 <p className="text-xs text-text-muted">{order.date}</p>
 
-                <h3 className="mt-1 line-clamp-1 text-lg font-semibold leading-snug text-text-primary">
+                <h3 className="mt-1 line-clamp-1 text-sm font-semibold leading-snug text-text-primary">
                   {order.customerName}
                 </h3>
 
-                <p className="mt-1 line-clamp-1 text-sm font-medium text-text-secondary">
+                <p className="mt-1 line-clamp-1 text-xs font-medium text-text-secondary">
                   {order.productName} x {order.quantity}
                 </p>
 

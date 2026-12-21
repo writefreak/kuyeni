@@ -93,7 +93,7 @@ export default function MobileNav() {
 
   return (
     <>
-      <header className="lg:hidden relative z-30 flex items-center justify-between bg-surface px-4 py-3">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-surface shadow-xs px-4 py-3">
         <Link href="/admin" className="inline-flex h-10 items-center">
           <Image
             src="/kuyeni.png"
@@ -105,16 +105,6 @@ export default function MobileNav() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Open admin menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-
           <div ref={profileRef} className="relative">
             <button
               type="button"
@@ -135,7 +125,7 @@ export default function MobileNav() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -6, scale: 0.97 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-2 w-44 origin-top-right border border-border bg-surface p-1.5 shadow-sm"
+                  className="absolute right-0 top-full mt-2 w-44 origin-top-right border border-border bg-surface p-1.5 shadow-xs rounded-xl"
                 >
                   <button
                     type="button"
@@ -150,6 +140,15 @@ export default function MobileNav() {
               )}
             </AnimatePresence>
           </div>
+          <button
+            type="button"
+            aria-label="Open admin menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
       </header>
 
@@ -174,7 +173,7 @@ export default function MobileNav() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.35, ease: SHEET_EASE }}
-              className="lg:hidden fixed inset-y-0 right-0 z-50 flex w-[78%] max-w-xs flex-col rounded-l-3xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] shadow-lg"
+              className="lg:hidden fixed inset-y-0 right-0 z-50 flex w-[78%] max-w-xs flex-col  bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] shadow-lg"
             >
               <div className="mb-4 flex items-center justify-between pt-10">
                 <p className="px-1 text-sm font-medium text-text-primary">
