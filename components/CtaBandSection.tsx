@@ -45,7 +45,7 @@ export default function CtaBandSection() {
           poster="/order.jpg"
           className="h-full w-full object-cover object-center"
         >
-          <source src="/order.mp4" type="video/mp4" />
+          <source src="/order2.mp4" type="video/mp4" />
         </video>
       </motion.div>
 
