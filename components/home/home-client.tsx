@@ -33,8 +33,8 @@ export function HomeClient({
         </div>
         <MobileHero rates={rates} />
         <HeroSection rates={rates} />
-        <CategoriesSection />
         <AnnouncementBar data={announcements} />
+        <CategoriesSection />
         <FeaturedProductsSection
           onOrderProduct={(product) => setActiveOrderProduct(product)}
         />

@@ -23,7 +23,7 @@ export default function Footer() {
             <span className="text-base font-display font-semibold">
               Making Lifestyle an Aura
             </span>
-            <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
+            <p className="mt-3 text-sm text-text-primary leading-relaxed max-w-xs">
               Premium gadgets, watches and lifestyle goods that make your
               everyday feel special.
             </p>
@@ -39,7 +39,7 @@ export default function Footer() {
           <h3 className="md:text-base text-sm font-bold text-text-primary uppercase tracking-wider">
             Categories
           </h3>
-          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs md:text-sm text-text-secondary">
+          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs md:text-sm text-text-primary">
             {CATEGORIES.map((cat) => (
               <li key={cat.id}>
                 <a
@@ -57,7 +57,7 @@ export default function Footer() {
           <h3 className="text-sm md:text-base font-bold text-text-primary uppercase tracking-wider">
             Customer Care
           </h3>
-          <ul className="mt-3 space-y-2 text-xs md:text-sm text-text-secondary">
+          <ul className="mt-3 space-y-2 text-xs md:text-sm text-text-primary">
             <Link
               href="/privacy-policy"
               className="hover:text-accent transition-colors text-xs md:text-sm"

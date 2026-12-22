@@ -97,7 +97,7 @@ export default function CategoriesSection({
   return (
     <section
       id="categories"
-      className="pt-22 bg-bg-primary md:pt-28 px-4 md:px-12"
+      className="py-22 bg-bg-primary md:py-28 px-4 md:px-12"
     >
       <div className="max-w-6xl mx-auto">
         <div className="mb-10 flex justify-between">

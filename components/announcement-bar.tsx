@@ -59,9 +59,9 @@ export function AnnouncementBar({ data }: { data: AnnouncementsPayload }) {
       onBlur={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className="relative z-30 w-full py-18 md:py-22"
+      className="relative z-30 w-full"
     >
-      <div className="w-full border-y border-orange-950/60 bg-linear-to-r from-[#5a2208] via-[#7c320c] to-[#4a1c06] text-center text-white">
+      <div className="w-full border-y border-blue-950 bg-blue-950 text-center text-white">
         <div className="px-4 py-4 sm:px-5 sm:py-5">
           <div className="relative min-w-0 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
@@ -76,7 +76,7 @@ export function AnnouncementBar({ data }: { data: AnnouncementsPayload }) {
                 }}
                 className="flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4"
               >
-                <p className="text-[11px] font-medium leading-snug text-white sm:text-xs md:text-[13px] md:leading-relaxed">
+                <p className="text-[11px] font-medium leading-snug text-white sm:text-sm md:leading-relaxed">
                   {current.message}
                 </p>
                 {current.linkHref && (

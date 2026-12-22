@@ -46,10 +46,10 @@ export default function HowItWorksSection() {
       <div className="max-w-6xl mx-auto">
         <div className="max-w-2xl mb-12">
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            How to Order from YEKARA
+            How to Order from YEHKARA
           </h2>
           <p className="mt-3 text-text-secondary text-xs md:text-base leading-relaxed">
-            YEKARA connects buyers with verified premium products across home,
+            YEHKARA connects buyers with verified premium products across home,
             tech, auto, and lifestyle - tested, sealed, and delivered with care.
           </p>
         </div>

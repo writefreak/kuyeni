@@ -47,8 +47,8 @@ import type { Metadata } from "next";
 import { requireAdmin } from "../../lib/auth/requireAdmin";
 
 export const metadata: Metadata = {
-  title: "YEKARA Store Admin",
-  description: "Store operations and catalog management interface for YEKARA.",
+  title: "YEHKARA Store Admin",
+  description: "Store operations and catalog management interface for YEHKARA.",
   robots: {
     index: false,
     follow: false,

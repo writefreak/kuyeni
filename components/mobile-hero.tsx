@@ -6,7 +6,7 @@ import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import type { ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 18000;
+const HOLD_DURATION = 7000;
 const FADE_DURATION = 4;
 
 const slides = [
@@ -44,16 +44,12 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
   const contentY = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
   useEffect(() => {
-    const timer = setInterval(
-      () => {
-        setActiveIndex((current) => (current + 1) % slides.length);
-      },
-      HOLD_DURATION + FADE_DURATION * 1000,
-    );
+    const timer = setInterval(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, HOLD_DURATION);
 
     return () => clearInterval(timer);
   }, []);
-
   const baseSlide = slides[baseIndex];
   const activeSlide = slides[activeIndex];
 
@@ -124,7 +120,6 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
             alt=""
             fill
             priority
-            quality={95}
             className="object-cover object-top"
             sizes="100vw"
           />
@@ -141,7 +136,6 @@ export default function MobileHero({ rates }: { rates: ExchangeRatesData }) {
               src={activeSlide.image}
               alt={activeSlide.alt}
               fill
-              quality={95}
               className="object-cover object-top"
               sizes="100vw"
             />

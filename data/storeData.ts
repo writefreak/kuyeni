@@ -55,19 +55,14 @@ export const CATEGORIES: CategoryItem[] = [
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "apparel",
-    slug: "Apparel",
-    itemsSummary: "Curated wardrobe pieces knitwear, premium tees",
-    productCount: 22,
-    image: "/apparel.jpeg",
-  },
-  {
-    id: "kicks",
-    slug: "Kicks",
-    itemsSummary: "Premium sneakers & runners - sealed, original",
-    productCount: 16,
+    id: "luxe-home-living",
+    slug: "Luxe Home & Living",
+    itemsSummary: `Home accents,
+premium kitchen aids, curated
+comforts`,
+    productCount: 11,
     image:
-      "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: "kids-play",
@@ -85,15 +80,20 @@ export const CATEGORIES: CategoryItem[] = [
       "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=80",
   },
   {
-    id: "luxe-home-living",
-    slug: "Luxe Home & Living",
-    itemsSummary: `Home accents,
-premium kitchen aids, curated
-comforts`,
-    productCount: 11,
-    image:
-      "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=80",
+    id: "apparel",
+    slug: "Apparel",
+    itemsSummary: "Curated wardrobe pieces knitwear, premium tees",
+    productCount: 22,
+    image: "/apparel.jpeg",
   },
+  {
+    id: "kicks",
+    slug: "Kicks",
+    itemsSummary: "Premium sneakers & runners - sealed, original",
+    productCount: 16,
+    image: "/shoe.jpg",
+  },
+
   {
     id: "travel-essentials",
     slug: "Travel Essentials",

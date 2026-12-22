@@ -1,12 +1,10 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { RateTicker, type ExchangeRatesData } from "./rate-ticker";
 
-const HOLD_DURATION = 18000;
+const HOLD_DURATION = 7000;
 const FADE_DURATION = 4;
 
 const slides = [
@@ -49,17 +47,24 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
   const mediaY = useTransform(smoothProgress, [0, 1], ["0%", "14%"]);
   const contentY = useTransform(smoothProgress, [0, 1], ["0%", "-14%"]);
 
+  // useEffect(() => {
+  //   const timer = setInterval(
+  //     () => {
+  //       setActiveIndex((current) => (current + 1) % slides.length);
+  //     },
+  //     HOLD_DURATION + FADE_DURATION * 1000,
+  //   );
+
+  //   return () => clearInterval(timer);
+  // }, []);
+
   useEffect(() => {
-    const timer = setInterval(
-      () => {
-        setActiveIndex((current) => (current + 1) % slides.length);
-      },
-      HOLD_DURATION + FADE_DURATION * 1000,
-    );
+    const timer = setInterval(() => {
+      setActiveIndex((current) => (current + 1) % slides.length);
+    }, HOLD_DURATION);
 
     return () => clearInterval(timer);
   }, []);
-
   const baseSlide = slides[baseIndex];
   const activeSlide = slides[activeIndex];
 
@@ -82,7 +87,6 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
               alt=""
               fill
               priority
-              quality={95}
               className={`object-cover md:hidden ${baseSlide.mobilePosition}`}
               sizes="100vw"
             />
@@ -91,7 +95,6 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
               alt=""
               fill
               priority
-              quality={95}
               className={`hidden md:block object-cover ${baseSlide.desktopPosition}`}
               sizes="100vw"
             />
@@ -108,7 +111,6 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
                 src={activeSlide.mobileImage}
                 alt="Kuyeni image"
                 fill
-                quality={95}
                 className={`object-cover md:hidden ${activeSlide.mobilePosition}`}
                 sizes="100vw"
               />
@@ -116,7 +118,6 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
                 src={activeSlide.desktopImage}
                 alt="Kuyeni image"
                 fill
-                quality={95}
                 className={`hidden md:block object-cover ${activeSlide.desktopPosition}`}
                 sizes="100vw"
               />
@@ -167,7 +168,7 @@ export default function HeroSection({ rates }: { rates: ExchangeRatesData }) {
                   delay: 0.2,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="md:mt-4 text-xs md:text-sm text-neutral-700 leading-relaxed max-w-sm md:max-w-md"
+                className="md:mt-4 text-xs md:text-sm text-neutral-900 leading-relaxed max-w-sm md:max-w-md"
               >
                 Shop gadgets, wristwatches, blenders and other daily essentials.
                 Pay 30% for orders within Port Harcourt to confirm your order

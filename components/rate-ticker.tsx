@@ -51,7 +51,7 @@ function TrendArrow({ direction }: { direction?: RateDirection }) {
     return (
       <span
         aria-label="increased"
-        className="inline-block text-[11px] leading-none text-emerald-400"
+        className="inline-block text-[17px] leading-none text-emerald-600"
       >
         ▲
       </span>
@@ -61,7 +61,7 @@ function TrendArrow({ direction }: { direction?: RateDirection }) {
     return (
       <span
         aria-label="decreased"
-        className="inline-block text-[11px] leading-none text-rose-400"
+        className="inline-block text-[17px] leading-none text-rose-600"
       >
         ▼
       </span>
@@ -74,7 +74,7 @@ function Separator() {
   return (
     <span
       aria-hidden="true"
-      className="text-amber-400/70 text-[13px] leading-none select-none"
+      className="text-black text-[16px] leading-none select-none"
     >
       |
     </span>
@@ -83,7 +83,7 @@ function Separator() {
 
 function RateEntry({
   pair,
-  pairClassName = "text-white",
+  pairClassName = "text-black",
   value,
   prefix = "₦",
   suffix = "",
@@ -99,13 +99,13 @@ function RateEntry({
   if (typeof value !== "number" || Number.isNaN(value)) return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight tabular-nums text-white">
+    <span className="inline-flex items-center gap-1.5 text-[16px] font-medium tracking-tight tabular-nums text-black">
       <span
         className={`font-semibold uppercase tracking-wide ${pairClassName}`}
       >
         {pair}
       </span>
-      <span className="font-semibold text-white">
+      <span className="font-semibold text-black">
         {prefix}
         {formatNumber(value)}
         {suffix}
@@ -118,7 +118,7 @@ function RateEntry({
 function renderItem(item: TickerItem) {
   if (item.type === "label") {
     return (
-      <span className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#d4af37]">
+      <span className="text-[15px] font-semibold uppercase tracking-[0.12em] text-black">
         {item.text}
       </span>
     );
@@ -193,7 +193,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       type: "rate",
       key: "gold",
       pair: "Gold",
-      pairClassName: "text-[#d4af37]",
+      pairClassName: "text-[#C49A00]",
       value: rates.goldUsdPerOz,
       prefix: "$",
       suffix: "/oz",
@@ -212,10 +212,10 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
     <div
       role="region"
       aria-label="Live exchange rates"
-      className="group relative flex w-full items-center overflow-hidden border-b border-orange-950/60 bg-gradient-to-r from-[#5a2208] via-[#7c320c] to-[#4a1c06] text-white font-mono"
+      className="group relative flex w-full items-center overflow-hidden border-b border-gray-200 bg-white text-black font-mono"
     >
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5 self-stretch border-r border-orange-950/60 bg-red-600 px-3.5 text-[12px] font-bold uppercase tracking-[0.14em] text-white select-none">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-white" />
+      <div className="relative z-10 flex shrink-0 items-center gap-1.5 self-stretch border-r border-gray-200 bg-white px-3.5 text-[14px] font-bold uppercase tracking-[0.14em] text-black select-none">
+        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />
         <span>LIVE</span>
       </div>
 
