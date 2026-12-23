@@ -1,143 +1,3 @@
-// import "server-only";
-// import { supabase } from "./supabase/server";
-
-// const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
-// const FRANKFURTER_USD_URL =
-//   "https://api.frankfurter.dev/v1/latest?base=USD&symbols=NGN,CNY";
-// const FRANKFURTER_CNY_URL =
-//   "https://api.frankfurter.dev/v1/latest?base=CNY&symbols=NGN";
-// const BACKUP_USD_URL = "https://open.er-api.com/v6/latest/USD";
-
-// export interface ExchangeRateState {
-//   usdToNgn: number;
-//   cnyToNgn: number;
-//   apiUsdToNgn: number;
-//   apiCnyToNgn: number;
-//   manualUsdToNgn: number | null;
-//   manualCnyToNgn: number | null;
-//   usingManualUsd: boolean;
-//   usingManualCny: boolean;
-//   apiUpdatedAt: string | null;
-// }
-
-// interface ExchangeRateRow {
-//   id: number;
-//   manual_usd_ngn: number | string | null;
-//   manual_cny_ngn: number | string | null;
-//   api_usd_ngn: number | string | null;
-//   api_cny_ngn: number | string | null;
-//   api_updated_at: string | null;
-// }
-
-// function toPositiveNumber(value: unknown): number | null {
-//   if (value === null || value === undefined || value === "") return null;
-//   const parsed = Number(value);
-//   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
-// }
-
-// async function fetchExternalRates(): Promise<{
-//   usd: number;
-//   cny: number;
-// } | null> {
-//   try {
-//     const [usdRes, cnyRes] = await Promise.all([
-//       fetch(FRANKFURTER_USD_URL, { cache: "no-store" }),
-//       fetch(FRANKFURTER_CNY_URL, { cache: "no-store" }),
-//     ]);
-
-//     if (usdRes.ok && cnyRes.ok) {
-//       const usdJson = await usdRes.json();
-//       const cnyJson = await cnyRes.json();
-//       const usdRate = toPositiveNumber(usdJson?.rates?.NGN);
-//       const cnyRate = toPositiveNumber(cnyJson?.rates?.NGN);
-
-//       if (usdRate && cnyRate) {
-//         return { usd: usdRate, cny: cnyRate };
-//       }
-//     }
-//   } catch {
-//     // Fall through to backup API
-//   }
-
-//   try {
-//     const backupRes = await fetch(BACKUP_USD_URL, { cache: "no-store" });
-//     if (backupRes.ok) {
-//       const backupJson = await backupRes.json();
-//       const usdNgn = toPositiveNumber(backupJson?.rates?.NGN);
-//       const usdCny = toPositiveNumber(backupJson?.rates?.CNY);
-
-//       if (usdNgn && usdCny) {
-//         return { usd: usdNgn, cny: usdNgn / usdCny };
-//       }
-//     }
-//   } catch {
-//     // Keep existing cached values in Supabase
-//   }
-
-//   return null;
-// }
-
-// export async function getExchangeRates(): Promise<ExchangeRateState> {
-//   const { data } = await supabase
-//     .from("exchange_rates")
-//     .select("*")
-//     .eq("id", 1)
-//     .single<ExchangeRateRow>();
-
-//   let apiUsd = toPositiveNumber(data?.api_usd_ngn) ?? 1535;
-//   let apiCny = toPositiveNumber(data?.api_cny_ngn) ?? 213;
-//   let apiUpdatedAt = data?.api_updated_at ?? null;
-
-//   const isCacheExpired =
-//     !apiUpdatedAt ||
-//     Date.now() - new Date(apiUpdatedAt).getTime() >= SIX_HOURS_MS;
-
-//   if (isCacheExpired) {
-//     const freshRates = await fetchExternalRates();
-//     if (freshRates) {
-//       apiUsd = Math.round(freshRates.usd * 100) / 100;
-//       apiCny = Math.round(freshRates.cny * 100) / 100;
-//       apiUpdatedAt = new Date().toISOString();
-
-//       await supabase.from("exchange_rates").upsert(
-//         {
-//           id: 1,
-//           manual_usd_ngn: toPositiveNumber(data?.manual_usd_ngn),
-//           manual_cny_ngn: toPositiveNumber(data?.manual_cny_ngn),
-//           api_usd_ngn: apiUsd,
-//           api_cny_ngn: apiCny,
-//           api_updated_at: apiUpdatedAt,
-//         },
-//         { onConflict: "id" },
-//       );
-//     }
-//   }
-
-//   const manualUsd = toPositiveNumber(data?.manual_usd_ngn);
-//   const manualCny = toPositiveNumber(data?.manual_cny_ngn);
-
-//   return {
-//     usdToNgn: manualUsd ?? apiUsd,
-//     cnyToNgn: manualCny ?? apiCny,
-//     apiUsdToNgn: apiUsd,
-//     apiCnyToNgn: apiCny,
-//     manualUsdToNgn: manualUsd,
-//     manualCnyToNgn: manualCny,
-//     usingManualUsd: manualUsd !== null,
-//     usingManualCny: manualCny !== null,
-//     apiUpdatedAt,
-//   };
-// }
-
-// export function formatProductConversion(
-//   priceNgn: number,
-//   rates: Pick<ExchangeRateState, "usdToNgn" | "cnyToNgn">,
-// ): string {
-//   const approxUsd = Math.round(priceNgn / rates.usdToNgn);
-//   const approxCny = Math.round(priceNgn / rates.cnyToNgn);
-//   return `(~$${approxUsd.toLocaleString()} / ¥${approxCny.toLocaleString()})`;
-// }
-
 import "server-only";
 import { supabase } from "./supabase/server";
 import type {
@@ -146,10 +6,12 @@ import type {
 } from "../components/rate-ticker";
 
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
-const FRANKFURTER_URL =
-  "https://api.frankfurter.dev/v1/latest?base=USD&symbols=NGN,CNY,GBP,EUR,CAD,AUD";
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const SYMBOLS = "NGN,CNY,GBP,EUR,CAD,AUD";
 const BACKUP_URL = "https://open.er-api.com/v6/latest/USD";
 const GOLD_URL = "https://api.gold-api.com/price/XAU";
+const BRENT_URL =
+  "https://api.oilpriceapi.com/v1/prices/latest?by_code=BRENT_CRUDE_USD";
 
 type Code =
   | "USD_NGN"
@@ -159,13 +21,25 @@ type Code =
   | "CAD_NGN"
   | "AUD_NGN"
   | "XAU_USD"
+  | "BRENT_CRUDE_USD"
   | "PARALLEL_USD_NGN";
+
+type Rates = Record<string, unknown>;
 
 interface Row {
   value: number;
   direction: RateDirection;
   updatedAt: string | null;
 }
+
+const FX_CODES: Code[] = [
+  "USD_NGN",
+  "CNY_NGN",
+  "GBP_NGN",
+  "EUR_NGN",
+  "CAD_NGN",
+  "AUD_NGN",
+];
 
 const CROSS_CURRENCIES: [string, Code][] = [
   ["CNY", "CNY_NGN"],
@@ -195,8 +69,16 @@ export function directionBetween(
   return "flat";
 }
 
-async function fetchUsdBaseRates(): Promise<Record<string, unknown> | null> {
-  for (const url of [FRANKFURTER_URL, BACKUP_URL]) {
+function yesterdayIso(): string {
+  return new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+async function fetchTodayRates(): Promise<Rates | null> {
+  const urls = [
+    `https://api.frankfurter.dev/v1/latest?base=USD&symbols=${SYMBOLS}`,
+    BACKUP_URL,
+  ];
+  for (const url of urls) {
     try {
       const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) continue;
@@ -209,26 +91,56 @@ async function fetchUsdBaseRates(): Promise<Record<string, unknown> | null> {
   return null;
 }
 
+async function fetchFrankfurterOn(date: string): Promise<Rates | null> {
+  try {
+    const res = await fetch(
+      `https://api.frankfurter.dev/v1/${date}?base=USD&symbols=${SYMBOLS}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    return positive(json?.rates?.NGN) ? json.rates : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchGoldUsdPerOz(): Promise<number | null> {
   try {
     const res = await fetch(GOLD_URL, { cache: "no-store" });
-    const text = await res.text();
-    console.log("[gold] status", res.status, "body", text);
     if (!res.ok) return null;
-    const json = JSON.parse(text);
-    const price = positive(json?.price);
-    if (price === null) {
-      console.log("[gold] no usable price field in response");
-    }
-    return price;
+    const json = await res.json();
+    return positive(json?.price);
   } catch (err) {
     console.log("[gold] fetch failed", err);
     return null;
   }
 }
-function officialQuotes(
-  rates: Record<string, unknown>,
-): Partial<Record<Code, number>> {
+
+async function fetchBrentUsdPerBbl(): Promise<number | null> {
+  const token = process.env.OILPRICE_API_KEY;
+  if (!token) {
+    console.log("[brent] OILPRICE_API_KEY is not set");
+    return null;
+  }
+  try {
+    const res = await fetch(BRENT_URL, {
+      cache: "no-store",
+      headers: { Authorization: `Token ${token}` },
+    });
+    if (!res.ok) {
+      console.log("[brent] request failed", res.status);
+      return null;
+    }
+    const json = await res.json();
+    return positive(json?.data?.price);
+  } catch (err) {
+    console.log("[brent] fetch failed", err);
+    return null;
+  }
+}
+
+function officialQuotes(rates: Rates): Partial<Record<Code, number>> {
   const ngnPerUsd = positive(rates.NGN);
   if (!ngnPerUsd) return {};
 
@@ -271,80 +183,49 @@ async function readRows(): Promise<Map<Code, Row>> {
   return rows;
 }
 
-// async function refreshRates(): Promise<void> {
-//   const rows = await readRows();
-//   const usd = rows.get("USD_NGN");
-//   const isStale =
-//     !usd?.updatedAt ||
-//     Date.now() - new Date(usd.updatedAt).getTime() >= SIX_HOURS_MS;
-
-//   if (!isStale) return;
-
-//   const [usdRates, gold] = await Promise.all([
-//     fetchUsdBaseRates(),
-//     fetchGoldUsdPerOz(),
-//   ]);
-
-//   const incoming: Partial<Record<Code, number>> = {
-//     ...(usdRates ? officialQuotes(usdRates) : {}),
-//     ...(gold !== null ? { XAU_USD: round2(gold) } : {}),
-//   };
-
-//   const now = new Date().toISOString();
-//   const updates = (Object.entries(incoming) as [Code, number][]).map(
-//     ([code, value]) => ({
-//       code,
-//       value,
-//       direction: directionBetween(rows.get(code)?.value ?? null, value),
-//       updated_at: now,
-//     }),
-//   );
-
-//   if (updates.length > 0) {
-//     await supabase.from("fx_rates").upsert(updates, { onConflict: "code" });
-//   }
-// }
-
 async function refreshRates(): Promise<void> {
   const rows = await readRows();
 
-  const isStale = (code: Code) => {
+  const isStale = (code: Code, ttlMs: number) => {
     const row = rows.get(code);
     return (
-      !row?.updatedAt ||
-      Date.now() - new Date(row.updatedAt).getTime() >= SIX_HOURS_MS
+      !row?.updatedAt || Date.now() - new Date(row.updatedAt).getTime() >= ttlMs
     );
   };
 
-  const needsFx =
-    isStale("USD_NGN") ||
-    isStale("CNY_NGN") ||
-    isStale("GBP_NGN") ||
-    isStale("EUR_NGN") ||
-    isStale("CAD_NGN") ||
-    isStale("AUD_NGN");
-  const needsGold = isStale("XAU_USD");
+  const needsFx = FX_CODES.some((code) => isStale(code, SIX_HOURS_MS));
+  const needsGold = isStale("XAU_USD", SIX_HOURS_MS);
+  const needsBrent = isStale("BRENT_CRUDE_USD", ONE_HOUR_MS);
 
-  if (!needsFx && !needsGold) return;
+  if (!needsFx && !needsGold && !needsBrent) return;
 
-  const [usdRates, gold] = await Promise.all([
-    needsFx ? fetchUsdBaseRates() : Promise.resolve(null),
-    needsGold ? fetchGoldUsdPerOz() : Promise.resolve(null),
+  const [todayRates, yesterdayRates, gold, brent] = await Promise.all([
+    needsFx ? fetchTodayRates() : null,
+    needsFx ? fetchFrankfurterOn(yesterdayIso()) : null,
+    needsGold ? fetchGoldUsdPerOz() : null,
+    needsBrent ? fetchBrentUsdPerBbl() : null,
   ]);
 
-  const incoming: Partial<Record<Code, number>> = {
-    ...(usdRates ? officialQuotes(usdRates) : {}),
-    ...(gold !== null ? { XAU_USD: round2(gold) } : {}),
-  };
+  const today = todayRates ? officialQuotes(todayRates) : {};
+  const yesterday = yesterdayRates ? officialQuotes(yesterdayRates) : {};
+
+  const incoming: Partial<Record<Code, number>> = { ...today };
+  if (gold !== null) incoming.XAU_USD = round2(gold);
+  if (brent !== null) incoming.BRENT_CRUDE_USD = round2(brent);
 
   const now = new Date().toISOString();
   const updates = (Object.entries(incoming) as [Code, number][]).map(
-    ([code, value]) => ({
-      code,
-      value,
-      direction: directionBetween(rows.get(code)?.value ?? null, value),
-      updated_at: now,
-    }),
+    ([code, value]) => {
+      const isFx = FX_CODES.includes(code);
+      const prior = isFx ? yesterday[code] : rows.get(code)?.value;
+
+      const direction =
+        isFx && prior === undefined
+          ? (rows.get(code)?.direction ?? "flat")
+          : directionBetween(prior ?? null, value);
+
+      return { code, value, direction, updated_at: now };
+    },
   );
 
   if (updates.length > 0) {
@@ -371,6 +252,7 @@ export async function getExchangeRates(): Promise<ExchangeRatesData> {
     audToNgn: value("AUD_NGN"),
     parallelUsdToNgn: value("PARALLEL_USD_NGN"),
     goldUsdPerOz: value("XAU_USD"),
+    brentUsdPerBbl: value("BRENT_CRUDE_USD"),
     directions: {
       usd: direction("USD_NGN"),
       cny: direction("CNY_NGN"),
@@ -380,6 +262,7 @@ export async function getExchangeRates(): Promise<ExchangeRatesData> {
       aud: direction("AUD_NGN"),
       parallelUsd: direction("PARALLEL_USD_NGN"),
       gold: direction("XAU_USD"),
+      brent: direction("BRENT_CRUDE_USD"),
     },
   };
 }

@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 
 export type RateDirection = "up" | "down" | "flat";
+type ArrowKind = "fx" | "commodity";
 
 export interface ExchangeRatesData {
   usdToNgn: number;
@@ -13,6 +14,7 @@ export interface ExchangeRatesData {
   audToNgn?: number;
   parallelUsdToNgn?: number;
   goldUsdPerOz?: number;
+  brentUsdPerBbl?: number;
   directions?: {
     usd?: RateDirection;
     gbp?: RateDirection;
@@ -22,6 +24,7 @@ export interface ExchangeRatesData {
     aud?: RateDirection;
     parallelUsd?: RateDirection;
     gold?: RateDirection;
+    brent?: RateDirection;
   };
 }
 
@@ -36,47 +39,47 @@ type TickerItem =
       prefix?: string;
       suffix?: string;
       direction?: RateDirection;
+      kind: ArrowKind;
     };
 
 const COPIES = 4;
+const GOLD_TEXT = "text-[#8A6A00]";
 
 function formatNumber(value: number): string {
-  return Number.isInteger(value)
-    ? value.toLocaleString()
-    : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return Math.round(value).toLocaleString("en-US");
 }
 
-function TrendArrow({ direction }: { direction?: RateDirection }) {
-  if (direction === "up") {
-    return (
-      <span
-        aria-label="increased"
-        className="inline-block text-[17px] leading-none text-emerald-600"
-      >
-        ▲
-      </span>
-    );
-  }
-  if (direction === "down") {
-    return (
-      <span
-        aria-label="decreased"
-        className="inline-block text-[17px] leading-none text-rose-600"
-      >
-        ▼
-      </span>
-    );
-  }
-  return null;
+function TrendArrow({
+  direction,
+  kind,
+}: {
+  direction?: RateDirection;
+  kind: ArrowKind;
+}) {
+  if (!direction || direction === "flat") return null;
+
+  const rising = direction === "up";
+  const isGood = kind === "commodity" ? rising : !rising;
+
+  return (
+    <span
+      aria-label={rising ? "increased" : "decreased"}
+      className={`inline-block text-[22px] leading-none ${
+        isGood ? "text-emerald-600" : "text-rose-600"
+      }`}
+    >
+      {rising ? "▲" : "▼"}
+    </span>
+  );
 }
 
 function Separator() {
   return (
     <span
       aria-hidden="true"
-      className="text-black text-[16px] leading-none select-none"
+      className="text-[#C49A00] text-[18px] leading-none select-none"
     >
-      |
+      ◆
     </span>
   );
 }
@@ -88,6 +91,7 @@ function RateEntry({
   prefix = "₦",
   suffix = "",
   direction,
+  kind,
 }: {
   pair: string;
   pairClassName?: string;
@@ -95,11 +99,12 @@ function RateEntry({
   prefix?: string;
   suffix?: string;
   direction?: RateDirection;
+  kind: ArrowKind;
 }) {
   if (typeof value !== "number" || Number.isNaN(value)) return null;
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-[16px] font-medium tracking-tight tabular-nums text-black">
+    <span className="inline-flex items-center gap-2 text-[20px] font-medium tracking-tight tabular-nums text-black">
       <span
         className={`font-semibold uppercase tracking-wide ${pairClassName}`}
       >
@@ -110,7 +115,7 @@ function RateEntry({
         {formatNumber(value)}
         {suffix}
       </span>
-      <TrendArrow direction={direction} />
+      <TrendArrow direction={direction} kind={kind} />
     </span>
   );
 }
@@ -118,7 +123,9 @@ function RateEntry({
 function renderItem(item: TickerItem) {
   if (item.type === "label") {
     return (
-      <span className="text-[15px] font-semibold uppercase tracking-[0.12em] text-black">
+      <span
+        className={`text-[17px] font-bold uppercase tracking-[0.1em] ${GOLD_TEXT}`}
+      >
         {item.text}
       </span>
     );
@@ -132,19 +139,21 @@ function renderItem(item: TickerItem) {
       prefix={item.prefix}
       suffix={item.suffix}
       direction={item.direction}
+      kind={item.kind}
     />
   );
 }
 
 export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
   const items: TickerItem[] = [
-    { type: "label", key: "official", text: "FOREX OFFICIAL Price:" },
+    { type: "label", key: "official", text: "FOREX OFFICIAL PRICE" },
     {
       type: "rate",
       key: "usd",
       pair: "USD/NGN",
       value: rates.usdToNgn,
       direction: rates.directions?.usd,
+      kind: "fx",
     },
     {
       type: "rate",
@@ -152,6 +161,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       pair: "GBP/NGN",
       value: rates.gbpToNgn,
       direction: rates.directions?.gbp,
+      kind: "fx",
     },
     {
       type: "rate",
@@ -159,6 +169,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       pair: "EUR/NGN",
       value: rates.eurToNgn,
       direction: rates.directions?.eur,
+      kind: "fx",
     },
     {
       type: "rate",
@@ -166,6 +177,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       pair: "CNY/NGN",
       value: rates.cnyToNgn,
       direction: rates.directions?.cny,
+      kind: "fx",
     },
     {
       type: "rate",
@@ -173,6 +185,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       pair: "CAD/NGN",
       value: rates.cadToNgn,
       direction: rates.directions?.cad,
+      kind: "fx",
     },
     {
       type: "rate",
@@ -180,24 +193,38 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       pair: "AUD/NGN",
       value: rates.audToNgn,
       direction: rates.directions?.aud,
+      kind: "fx",
     },
-    { type: "label", key: "parallel", text: "Parallel" },
+    { type: "label", key: "parallel", text: "PARALLEL" },
     {
       type: "rate",
       key: "parallel-usd",
       pair: "USD/NGN",
       value: rates.parallelUsdToNgn,
       direction: rates.directions?.parallelUsd,
+      kind: "fx",
     },
     {
       type: "rate",
       key: "gold",
-      pair: "Gold",
-      pairClassName: "text-[#C49A00]",
+      pair: "GOLD",
+      pairClassName: GOLD_TEXT,
       value: rates.goldUsdPerOz,
       prefix: "$",
       suffix: "/oz",
       direction: rates.directions?.gold,
+      kind: "commodity",
+    },
+    {
+      type: "rate",
+      key: "brent",
+      pair: "BRENT CRUDE",
+      pairClassName: GOLD_TEXT,
+      value: rates.brentUsdPerBbl,
+      prefix: "$",
+      suffix: "/bbl",
+      direction: rates.directions?.brent,
+      kind: "commodity",
     },
   ];
 
@@ -214,18 +241,18 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       aria-label="Live exchange rates"
       className="group relative flex w-full items-center overflow-hidden border-b border-gray-200 bg-white text-black font-mono"
     >
-      <div className="relative z-10 flex shrink-0 items-center gap-1.5 self-stretch border-r border-gray-200 bg-white px-3.5 text-[14px] font-bold uppercase tracking-[0.14em] text-black select-none">
+      <div className="relative z-10 flex shrink-0 items-center gap-2 self-stretch border-r border-gray-200 bg-white px-3.5 text-[15px] font-bold uppercase tracking-[0.14em] text-black select-none">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />
         <span>LIVE</span>
       </div>
 
-      <div className="relative min-w-0 flex-1 overflow-hidden py-1.5">
+      <div className="relative min-w-0 flex-1 overflow-hidden py-2 pl-4">
         <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_120s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
           {Array.from({ length: COPIES }, (_, dup) => (
             <div
               key={dup}
               aria-hidden={dup > 0 ? "true" : undefined}
-              className="flex items-center gap-4 pr-4"
+              className="flex items-center gap-5 pr-5"
             >
               {visibleItems.map((item, idx) => (
                 <Fragment key={`${dup}-${item.key}`}>
