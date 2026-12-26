@@ -5,6 +5,7 @@ import type {
   RateDirection,
 } from "../components/rate-ticker";
 
+// const SIX_HOURS_MS = 0;
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const SYMBOLS = "NGN,CNY,GBP,EUR,CAD,AUD";
@@ -30,6 +31,7 @@ interface Row {
   value: number;
   direction: RateDirection;
   updatedAt: string | null;
+  priorValue: number | null;
 }
 
 const FX_CODES: Code[] = [
@@ -69,10 +71,6 @@ export function directionBetween(
   return "flat";
 }
 
-function yesterdayIso(): string {
-  return new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
 async function fetchTodayRates(): Promise<Rates | null> {
   const urls = [
     `https://api.frankfurter.dev/v1/latest?base=USD&symbols=${SYMBOLS}`,
@@ -89,20 +87,6 @@ async function fetchTodayRates(): Promise<Rates | null> {
     }
   }
   return null;
-}
-
-async function fetchFrankfurterOn(date: string): Promise<Rates | null> {
-  try {
-    const res = await fetch(
-      `https://api.frankfurter.dev/v1/${date}?base=USD&symbols=${SYMBOLS}`,
-      { cache: "no-store" },
-    );
-    if (!res.ok) return null;
-    const json = await res.json();
-    return positive(json?.rates?.NGN) ? json.rates : null;
-  } catch {
-    return null;
-  }
 }
 
 async function fetchGoldUsdPerOz(): Promise<number | null> {
@@ -159,13 +143,14 @@ function officialQuotes(rates: Rates): Partial<Record<Code, number>> {
 async function readRows(): Promise<Map<Code, Row>> {
   const { data } = (await supabase
     .from("fx_rates")
-    .select("code, value, direction, updated_at")) as {
+    .select("code, value, direction, updated_at, prior_value")) as {
     data:
       | {
           code: string;
           value: number | string;
           direction: string;
           updated_at: string | null;
+          prior_value: number | string | null;
         }[]
       | null;
   };
@@ -178,6 +163,7 @@ async function readRows(): Promise<Map<Code, Row>> {
       value,
       direction: (row.direction as RateDirection) ?? "flat",
       updatedAt: row.updated_at,
+      priorValue: positive(row.prior_value),
     });
   }
   return rows;
@@ -199,32 +185,45 @@ async function refreshRates(): Promise<void> {
 
   if (!needsFx && !needsGold && !needsBrent) return;
 
-  const [todayRates, yesterdayRates, gold, brent] = await Promise.all([
+  const [todayRates, gold, brent] = await Promise.all([
     needsFx ? fetchTodayRates() : null,
-    needsFx ? fetchFrankfurterOn(yesterdayIso()) : null,
     needsGold ? fetchGoldUsdPerOz() : null,
     needsBrent ? fetchBrentUsdPerBbl() : null,
   ]);
 
   const today = todayRates ? officialQuotes(todayRates) : {};
-  const yesterday = yesterdayRates ? officialQuotes(yesterdayRates) : {};
 
   const incoming: Partial<Record<Code, number>> = { ...today };
   if (gold !== null) incoming.XAU_USD = round2(gold);
   if (brent !== null) incoming.BRENT_CRUDE_USD = round2(brent);
 
   const now = new Date().toISOString();
+  const todayUtc = now.slice(0, 10);
+
+  // prior_value holds the value from the last UTC day that was stored.
+  // It only changes when a new day starts, so arrows compare today with
+  // yesterday's closing value, not with the last refresh.
   const updates = (Object.entries(incoming) as [Code, number][]).map(
     ([code, value]) => {
-      const isFx = FX_CODES.includes(code);
-      const prior = isFx ? yesterday[code] : rows.get(code)?.value;
+      const existing = rows.get(code);
+      const newDay =
+        !existing?.updatedAt || existing.updatedAt.slice(0, 10) < todayUtc;
+      const priorValue = newDay
+        ? (existing?.value ?? null)
+        : (existing?.priorValue ?? null);
 
       const direction =
-        isFx && prior === undefined
-          ? (rows.get(code)?.direction ?? "flat")
-          : directionBetween(prior ?? null, value);
+        priorValue === null
+          ? (existing?.direction ?? "flat")
+          : directionBetween(priorValue, value);
 
-      return { code, value, direction, updated_at: now };
+      return {
+        code,
+        value,
+        direction,
+        prior_value: priorValue,
+        updated_at: now,
+      };
     },
   );
 
