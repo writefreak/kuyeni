@@ -11,17 +11,17 @@ export default function Footer() {
             href="/"
             className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
           >
-            <div className="h-12 md:h-14">
+            <div className="h-12 md:h-18">
               <img
-                src="/kuyeni.png"
-                alt="Kuyeni Logo"
+                src="/yehkara.png"
+                alt="yehkara Logo"
                 className="h-full w-full object-cover"
               />
             </div>
           </a>
           <div>
             <span className="text-base font-display font-semibold">
-              Making Lifestyle an Aura
+              Honour and Glory
             </span>
             <p className="mt-3 text-sm text-text-primary leading-relaxed max-w-xs">
               Premium gadgets, watches and lifestyle goods that make your

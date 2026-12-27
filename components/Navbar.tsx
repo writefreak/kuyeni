@@ -49,10 +49,10 @@ export default function Navbar() {
           href="/"
           className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
         >
-          <div className="h-10 md:h-12 w-full">
+          <div className="h-10 md:h-14 w-full">
             <img
-              src="/kuyeni.png"
-              alt="Kuyeni Logo"
+              src="/yehkara.png"
+              alt="yehkara Logo"
               className="h-full w-full object-cover"
             />
           </div>
@@ -105,10 +105,10 @@ export default function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
               >
-                <div className="h-10 w-auto">
+                <div className="h-12 w-auto">
                   <img
-                    src="/kuyeni.png"
-                    alt="Kuyeni Logo"
+                    src="/yehkara.png"
+                    alt="yehkara Logo"
                     className="h-full w-auto object-contain"
                   />
                 </div>

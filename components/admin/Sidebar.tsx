@@ -72,11 +72,11 @@ export default function Sidebar({
             className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
           >
             <Image
-              src="/kuyeni.png"
-              alt="KUYENI logo"
+              src="/yehkara.png"
+              alt="yehkara logo"
               width={132}
               height={34}
-              className="h-10 md:h-12 w-auto object-contain"
+              className="h-12 md:h-14 w-auto object-contain"
               priority
             />
           </Link>
