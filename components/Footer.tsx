@@ -1,6 +1,17 @@
-import { ShoppingBag } from "lucide-react";
-import { CATEGORIES, STORE_INFO } from "../data/storeData";
+import { STORE_INFO } from "../data/storeData";
 import Link from "next/link";
+
+const FOOTER_CATEGORIES = [
+  "Accessories",
+  "Luxe Home & Living",
+  "Kids & Play",
+  "Smart Tech",
+  "Apparel",
+  "Travel Essentials",
+  "Wellness & Self-Care",
+  "Kicks",
+  "Car Tech",
+];
 
 export default function Footer() {
   return (
@@ -11,7 +22,7 @@ export default function Footer() {
             href="/"
             className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
           >
-            <div className="h-12 md:h-18">
+            <div className="h-14 md:h-20">
               <img
                 src="/yehkara.png"
                 alt="yehkara Logo"
@@ -27,11 +38,6 @@ export default function Footer() {
               Premium gadgets, watches and lifestyle goods that make your
               everyday feel special.
             </p>
-            {/* <p className="mt-3 text-sm text-text-secondary leading-relaxed max-w-xs">
-              At Kuyeni, we believe shopping should be simple, convenient and
-              enjoyable, so we bring you quality fashion, accessories and
-              gadgets that complement your lifestyle, all in one place.
-            </p> */}
           </div>
         </div>
 
@@ -39,14 +45,14 @@ export default function Footer() {
           <h3 className="md:text-base text-sm font-bold text-text-primary uppercase tracking-wider">
             Categories
           </h3>
-          <ul className="mt-3 grid grid-cols-2 gap-2 text-xs md:text-sm text-text-primary">
-            {CATEGORIES.map((cat) => (
-              <li key={cat.id}>
+          <ul className="mt-3 grid grid-cols-2 md:grid-flow-col md:grid-rows-5 gap-2 text-xs md:text-sm text-text-primary">
+            {FOOTER_CATEGORIES.map((category) => (
+              <li key={category}>
                 <a
                   href="#categories"
                   className="hover:text-accent transition-colors"
                 >
-                  {cat.slug}
+                  {category}
                 </a>
               </li>
             ))}
@@ -58,12 +64,14 @@ export default function Footer() {
             Customer Care
           </h3>
           <ul className="mt-3 space-y-2 text-xs md:text-sm text-text-primary">
-            <Link
-              href="/privacy-policy"
-              className="hover:text-accent transition-colors text-xs md:text-sm"
-            >
-              Privacy Policy
-            </Link>
+            <li>
+              <Link
+                href="/privacy-policy"
+                className="hover:text-accent transition-colors text-xs md:text-sm"
+              >
+                Privacy Policy
+              </Link>
+            </li>
             <li>Email: {STORE_INFO.email}</li>
             <li>WhatsApp: {STORE_INFO.whatsappDisplay}</li>
             <li>
@@ -74,7 +82,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className=" mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+      <div className="mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-text-muted">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
           <p>
             © {new Date().getFullYear()} {STORE_INFO.name}. All rights reserved.
@@ -86,11 +94,9 @@ export default function Footer() {
           rel="noopener noreferrer"
           className="hover:text-accent transition-colors text-xs text-text-muted"
         >
-          {" "}
           <p>Built by TageLabs.</p>
         </Link>
       </div>
-      <div></div>
     </footer>
   );
 }

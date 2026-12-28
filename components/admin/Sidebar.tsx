@@ -76,7 +76,7 @@ export default function Sidebar({
               alt="yehkara logo"
               width={132}
               height={34}
-              className="h-12 md:h-14 w-auto object-contain"
+              className="h-14 md:h-16 w-auto object-contain"
               priority
             />
           </Link>

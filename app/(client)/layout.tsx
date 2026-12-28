@@ -18,16 +18,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://yehkara.vercel.app"),
-  title: "YEHKARA | Premium Everyday Products with Fast Delivery",
+  metadataBase: new URL("https://yecara.vercel.app"),
+  title: "YECARA | Premium Everyday Products with Fast Delivery",
   description:
     "Shop verified tech essentials, smart living gear, car gadgets, wellness aids, apparel, kicks, and kids toys on YEKARA.COM.",
   openGraph: {
-    title: "YEHKARA.COM | Everyday Essentials Delivered to Your Door",
+    title: "YECARA.COM | Everyday Essentials Delivered to Your Door",
     description:
       "Browse curated categories across tech, home, auto, wellness, and lifestyle from YEKARA",
     url: "/",
-    siteName: "YEHKARA",
+    siteName: "YECARA",
     type: "website",
   },
 };

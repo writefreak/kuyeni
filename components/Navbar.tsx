@@ -1,8 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
+import {
+  SearchProductResult,
+  searchProductsAction,
+} from "../app/actions/search-products-action";
 
 const linkListVariants = {
   visible: {
@@ -20,6 +24,11 @@ const linkItemVariants = {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchProductResult[]>([]);
+  const [isPending, startTransition] = useTransition();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const navLinks = [
     { label: "Home", mobileLabel: "Home", href: "/" },
@@ -33,11 +42,51 @@ export default function Navbar() {
   ];
 
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    document.body.style.overflow = menuOpen || searchOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [menuOpen]);
+  }, [menuOpen, searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    inputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSearchOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!searchOpen || !trimmed) {
+      setResults([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      startTransition(async () => {
+        const rows = await searchProductsAction(trimmed);
+        if (!cancelled) setResults(rows);
+      });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, searchOpen]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setSearchOpen(false);
+    window.location.href = `/products?q=${encodeURIComponent(trimmed)}`;
+  };
 
   return (
     <header className="absolute top-12 inset-x-0 z-40 px-4 sm:px-6 lg:px-8">
@@ -49,7 +98,7 @@ export default function Navbar() {
           href="/"
           className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
         >
-          <div className="h-10 md:h-14 w-full">
+          <div className="h-12 md:h-14 w-full">
             <img
               src="/yehkara.png"
               alt="yehkara Logo"
@@ -70,25 +119,130 @@ export default function Navbar() {
           ))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-1">
           <a
             href="/products"
             className="inline-flex items-center justify-center text-sm font-semibold px-5 py-2.5 rounded-full bg-accent text-white hover:bg-accent-hover transition-colors"
           >
             Shop Now
           </a>
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search products"
+            className="p-2.5 rounded-full bg-accent text-white transition-colors"
+          >
+            <Search className="w-5 h-5" />
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          className="md:hidden p-2 rounded-full text-text-primary hover:bg-bg-secondary transition-colors"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="flex md:hidden items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search products"
+            className="p-2 rounded-full text-text-primary border border-gray-100 bg-bg-secondary transition-colors"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="p-2 rounded-full text-text-primary border border-gray-100 bg-bg-secondary transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
       </nav>
+
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSearchOpen(false)}
+            className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 backdrop-blur-sm px-4 pt-24 sm:pt-32"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl flex flex-col gap-3"
+            >
+              <form
+                onSubmit={handleSearchSubmit}
+                role="search"
+                aria-label="Site search"
+                className="relative w-full flex items-center gap-3 rounded-full bg-bg-primary px-5 py-3.5 shadow-2xl"
+              >
+                <Search className="w-5 h-5 shrink-0 text-text-secondary" />
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search products..."
+                  className="w-full bg-transparent text-xs placeholder:text-xs text-text-primary placeholder:text-text-secondary focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search"
+                  className="p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </form>
+
+              {query.trim().length > 0 && (
+                <div className="w-full overflow-hidden rounded-3xl bg-bg-primary shadow-2xl border border-border">
+                  {isPending ? (
+                    <p className="px-5 py-4 text-sm text-text-secondary">
+                      Searching...
+                    </p>
+                  ) : results.length > 0 ? (
+                    <ul className="divide-y divide-border">
+                      {results.map((item) => (
+                        <li key={item.id}>
+                          <a
+                            href={`/products/${item.id}`}
+                            onClick={() => setSearchOpen(false)}
+                            className="flex items-center gap-3.5 px-4 py-3 hover:bg-bg-secondary transition-colors"
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="h-12 w-12 rounded-xl object-cover shrink-0 bg-bg-secondary"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold text-text-primary">
+                                {item.name}
+                              </p>
+                              <p className="text-xs text-text-secondary">
+                                ₦{item.price.toLocaleString()}
+                              </p>
+                            </div>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="px-5 py-4 text-sm text-text-secondary">
+                      No products found for &ldquo;{query.trim()}&rdquo;.
+                    </p>
+                  )}
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {menuOpen && (

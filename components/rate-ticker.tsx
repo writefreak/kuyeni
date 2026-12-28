@@ -64,7 +64,7 @@ function TrendArrow({
   return (
     <span
       aria-label={rising ? "increased" : "decreased"}
-      className={`inline-block text-[22px] leading-none ${
+      className={`inline-block text-[17px] leading-none ${
         isGood ? "text-emerald-600" : "text-rose-600"
       }`}
     >
@@ -77,7 +77,7 @@ function Separator() {
   return (
     <span
       aria-hidden="true"
-      className="text-[#C49A00] text-[18px] leading-none select-none"
+      className="text-[#C49A00] text-[14px] leading-none select-none"
     >
       ◆
     </span>
@@ -104,7 +104,7 @@ function RateEntry({
   if (typeof value !== "number" || Number.isNaN(value)) return null;
 
   return (
-    <span className="inline-flex items-center gap-2 text-[20px] font-medium tracking-tight tabular-nums text-black">
+    <span className="inline-flex items-center gap-2 text-[16px] font-medium tracking-tight tabular-nums text-black">
       <span
         className={`font-semibold uppercase tracking-wide ${pairClassName}`}
       >
@@ -124,7 +124,7 @@ function renderItem(item: TickerItem) {
   if (item.type === "label") {
     return (
       <span
-        className={`text-[17px] font-bold uppercase tracking-[0.1em] ${GOLD_TEXT}`}
+        className={`text-[14px] font-bold uppercase tracking-[0.1em] ${GOLD_TEXT}`}
       >
         {item.text}
       </span>
@@ -241,12 +241,12 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       aria-label="Live exchange rates"
       className="group relative flex w-full items-center overflow-hidden border-b border-gray-200 bg-white text-black font-mono"
     >
-      <div className="relative z-10 flex shrink-0 items-center gap-2 self-stretch border-r border-gray-200 bg-white px-3.5 text-[15px] font-bold uppercase tracking-[0.14em] text-black select-none">
+      <div className="relative z-10 flex shrink-0 items-center gap-2 self-stretch border-r border-gray-200 bg-white px-3.5 text-[13px] font-bold uppercase tracking-[0.14em] text-black select-none">
         <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />
         <span>LIVE</span>
       </div>
 
-      <div className="relative min-w-0 flex-1 overflow-hidden py-2 pl-4">
+      <div className="relative min-w-0 flex-1 overflow-hidden py-1.5 pl-4">
         <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_120s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
           {Array.from({ length: COPIES }, (_, dup) => (
             <div

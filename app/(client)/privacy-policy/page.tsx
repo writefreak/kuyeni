@@ -24,7 +24,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-1",
         title: "1. Introduction and Acceptance",
         body: [
-          "Welcome to KUYENI. These Terms and Conditions govern your use of our website, WhatsApp store, Instagram store and all orders placed with us. By accessing our platform or placing an order, you agree to be bound by these Terms, our Privacy Policy and Return Policy.",
+          "Welcome to YECARA. These Terms and Conditions govern your use of our website, WhatsApp store, Instagram store and all orders placed with us. By accessing our platform or placing an order, you agree to be bound by these Terms, our Privacy Policy and Return Policy.",
         ],
       },
       {
@@ -40,7 +40,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         subItems: [
           {
             label: "3.1",
-            text: "All products sold by KUYENI are 100% genuine and sourced from authorized distributors.",
+            text: "All products sold by YECARA are 100% genuine and sourced from authorized distributors.",
           },
           {
             label: "3.2",
@@ -97,7 +97,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
           },
           {
             label: "e)",
-            text: "If KUYENI fails to deliver the order, the 30% commitment fee is 100% refundable.",
+            text: "If YECARA fails to deliver the order, the 30% commitment fee is 100% refundable.",
           },
           {
             label: "5.2",
@@ -111,7 +111,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         subItems: [
           {
             label: "6.1",
-            text: "Port Harcourt Intra-City Delivery: 1 to 3 working days via KUYENI riders or contracted dispatch.",
+            text: "Port Harcourt Intra-City Delivery: 1 to 3 working days via YECARA riders or contracted dispatch.",
           },
           {
             label: "6.2",
@@ -125,15 +125,15 @@ const POLICY_GROUPS: PolicyGroup[] = [
         subItems: [
           {
             label: "7.1",
-            text: "Once an order is handed over to DHL, GIG Logistics or any third-party courier, delivery timelines are estimates provided by the courier and not guarantees by KUYENI.",
+            text: "Once an order is handed over to DHL, GIG Logistics or any third-party courier, delivery timelines are estimates provided by the courier and not guarantees by YECARA.",
           },
           {
             label: "7.2",
-            text: "KUYENI shall not be liable for delays, loss, damage, theft or mishandling that occurs while the parcel is in the custody of the third-party courier.",
+            text: "YECARA shall not be liable for delays, loss, damage, theft or mishandling that occurs while the parcel is in the custody of the third-party courier.",
           },
           {
             label: "7.3",
-            text: "In the event of loss or damage by the courier, KUYENI's responsibility is limited to assisting the customer with the courier's claims process and providing proof of dispatch. Any refund or replacement shall only be made after the courier compensates KUYENI.",
+            text: "In the event of loss or damage by the courier, YECARA's responsibility is limited to assisting the customer with the courier's claims process and providing proof of dispatch. Any refund or replacement shall only be made after the courier compensates YECARA.",
           },
           {
             label: "7.4",
@@ -155,7 +155,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
           },
           {
             label: "8.3",
-            text: "KUYENI reserves the right to blacklist and refuse service to any customer with 2 or more failed deliveries.",
+            text: "YECARA reserves the right to blacklist and refuse service to any customer with 2 or more failed deliveries.",
           },
         ],
       },
@@ -183,7 +183,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         subItems: [
           {
             label: "10.1",
-            text: "KUYENI operates a 7-Day Return Policy for eligible items only: wrong item sent or sealed manufacturing defect.",
+            text: "YECARA operates a 7-Day Return Policy for eligible items only: wrong item sent or sealed manufacturing defect.",
           },
           {
             label: "10.2",
@@ -207,7 +207,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-11",
         title: "11. Warranty",
         body: [
-          "KUYENI is a retailer and not a manufacturer. Warranty is limited to manufacturer warranty where applicable. Warranty does not cover battery damage, screen damage, water damage, burn damage or damage from misuse.",
+          "YECARA is a retailer and not a manufacturer. Warranty is limited to manufacturer warranty where applicable. Warranty does not cover battery damage, screen damage, water damage, burn damage or damage from misuse.",
         ],
       },
       {
@@ -216,7 +216,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         subItems: [
           {
             label: "12.1",
-            text: "KUYENI complies with the Federal Competition and Consumer Protection Act 2018 and the Nigeria Data Protection Act 2023.",
+            text: "YECARA complies with the Federal Competition and Consumer Protection Act 2018 and the Nigeria Data Protection Act 2023.",
           },
           {
             label: "12.2",
@@ -238,7 +238,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
           },
           {
             label: "13.2",
-            text: "To the fullest extent permitted by Nigerian law, KUYENI, its owners, staff and logistics partners shall not be liable for any indirect, incidental, special or consequential damages, loss of profit or loss of data.",
+            text: "To the fullest extent permitted by Nigerian law, YECARA, its owners, staff and logistics partners shall not be liable for any indirect, incidental, special or consequential damages, loss of profit or loss of data.",
           },
           {
             label: "13.3",
@@ -250,7 +250,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-14",
         title: "14. Indemnification and Evidence",
         body: [
-          "You agree to indemnify and hold KUYENI harmless from any claims, damages or legal fees arising from breach of these Terms or misuse of products. WhatsApp chats, voice notes, delivery photos and rider reports shall serve as evidence of delivery and inspection.",
+          "You agree to indemnify and hold YECARA harmless from any claims, damages or legal fees arising from breach of these Terms or misuse of products. WhatsApp chats, voice notes, delivery photos and rider reports shall serve as evidence of delivery and inspection.",
         ],
       },
       {
@@ -264,7 +264,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-16",
         title: "16. Force Majeure",
         body: [
-          "KUYENI shall not be liable for failure to deliver due to events beyond our control including flood, fire, fuel scarcity, protest, insecurity, government policy, network failure or courier strike.",
+          "YECARA shall not be liable for failure to deliver due to events beyond our control including flood, fire, fuel scarcity, protest, insecurity, government policy, network failure or courier strike.",
         ],
       },
       {
@@ -278,7 +278,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-18",
         title: "18. Severability and Entire Agreement",
         body: [
-          "If any provision of these Terms is found to be invalid or unenforceable by a court in Nigeria, that provision shall be removed and the remaining provisions shall remain in full force. These Terms constitute the entire agreement between you and KUYENI.",
+          "If any provision of these Terms is found to be invalid or unenforceable by a court in Nigeria, that provision shall be removed and the remaining provisions shall remain in full force. These Terms constitute the entire agreement between you and YECARA.",
         ],
       },
       {
@@ -326,7 +326,7 @@ const POLICY_GROUPS: PolicyGroup[] = [
         id: "section-24",
         title: "24. Your Rights",
         body: [
-          "You may request access, correction or deletion of your personal data by emailing privacy@kuyeni.com.",
+          "You may request access, correction or deletion of your personal data by emailing privacy@yecara.com.",
         ],
       },
       {
@@ -398,11 +398,11 @@ export default function PrivacyPolicyPage() {
 
         <header className="pb-8 border-b border-border">
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-text-primary">
-            KUYENI E-Commerce: Terms and Conditions, Privacy Policy and Cookie
+            YECARA E-Commerce: Terms and Conditions, Privacy Policy and Cookie
             Policy
           </h1>
           {/* <p className="mt-3 text-xs sm:text-sm text-text-secondary">
-            www.kuyeni.com | Port Harcourt, Rivers State, Nigeria | Effective
+            www.yecara.com | Port Harcourt, Rivers State, Nigeria | Effective
             Date: 26th October, 2026
           </p> */}
         </header>

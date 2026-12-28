@@ -35,9 +35,9 @@ export interface ProductItem {
   badge?: string;
 }
 export const STORE_INFO = {
-  name: "KUYENI",
-  domain: "kuyeni.com",
-  email: "support@kuyeni.com",
+  name: "Yecara",
+  domain: "https://yecara.vercel.app",
+  email: "support@Yecara.com",
   whatsappNumber: "2348000000000",
   whatsappDisplay: "+234 800 000 0000",
   depositPercentage: 0.3,

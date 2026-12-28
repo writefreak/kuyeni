@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import CookieBanner from "../components/cookie-banner";
 import { ClerkProvider } from "@clerk/nextjs";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -20,16 +21,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kuyeni.vercel.app"),
-  title: "KUYENI | Premium Everyday Products with Fast Delivery",
+  metadataBase: new URL("https://yecara.vercel.app"),
+  title: "YECARA | Premium Everyday Products with Fast Delivery",
   description:
-    "Shop verified tech essentials, smart living gear, car gadgets, wellness aids, apparel, kicks, and kids toys on KUYENI.COM.",
+    "Shop verified tech essentials, smart living gear, car gadgets, wellness aids, apparel, kicks, and kids toys on YECARA.COM.",
   openGraph: {
-    title: "KUYENI.COM | Everyday Essentials Delivered to Your Door",
+    title: "YECARA.COM | Everyday Essentials Delivered to Your Door",
     description:
-      "Browse curated categories across tech, home, auto, wellness, and lifestyle from KUYENI",
+      "Browse curated categories across tech, home, auto, wellness, and lifestyle from YECARA",
     url: "/",
-    siteName: "KUYENI",
+    siteName: "YECARA",
     type: "website",
   },
 };
@@ -46,7 +47,10 @@ export default function RootLayout({
         className={`${plusJakarta.variable} ${inter.variable}`}
         suppressHydrationWarning
       >
-        <body>{children}</body>
+        <body>
+          {children}
+          {/* <CookieBanner /> */}
+        </body>
       </html>
     </ClerkProvider>
   );
