@@ -94,15 +94,14 @@ export default function MobileNav() {
   return (
     <>
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-surface shadow-xs px-4 py-3">
-        <Link href="/admin" className="inline-flex h-10 items-center">
-          <Image
-            src="/kuyeni.png"
-            alt="KUYENI logo"
-            width={132}
-            height={34}
-            className="h-full w-auto object-contain"
-          />
-        </Link>
+        <div className="flex items-center justify-between">
+          <a
+            href="/admin"
+            className="flex items-center gap-2.5 text-text-primary font-heading font-semibold text-xl tracking-tight h-12 md:h-14"
+          >
+            <span>Y E C A R A</span>
+          </a>
+        </div>
 
         <div className="flex items-center gap-2">
           <div ref={profileRef} className="relative">

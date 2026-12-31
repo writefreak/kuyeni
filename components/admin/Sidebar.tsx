@@ -66,20 +66,12 @@ export default function Sidebar({
     <aside className="w-full lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-dvh bg-surface border-b lg:border-b-0 lg:border-r border-border py-3 px-4 sm:px-6 lg:p-5 flex flex-col justify-between gap-6">
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
-          <Link
+          <a
             href="/admin"
-            onClick={onNavigate}
-            className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary"
+            className="flex items-center gap-2.5 text-text-primary font-heading font-semibold text-xl tracking-tight h-12 md:h-14"
           >
-            <Image
-              src="/yehkara.png"
-              alt="yehkara logo"
-              width={132}
-              height={34}
-              className="h-14 md:h-16 w-auto object-contain"
-              priority
-            />
-          </Link>
+            <span>Y E C A R A</span>
+          </a>
         </div>
 
         <nav aria-label="Admin navigation" className="flex flex-col gap-1">
