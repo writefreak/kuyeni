@@ -32,11 +32,10 @@ export default function Footer() {
           </a>
           <div>
             <span className="text-base font-display font-semibold">
-              Honour and Glory
+              Making Lifestyle an Aura
             </span>
             <p className="mt-3 text-sm text-text-primary leading-relaxed max-w-xs">
-              Premium gadgets, watches and lifestyle goods that make your
-              everyday feel special.
+              YECARA gives every home and every person a true feeling of class.
             </p>
           </div>
         </div>
