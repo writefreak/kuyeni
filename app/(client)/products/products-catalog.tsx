@@ -126,7 +126,7 @@ export default function ProductsCatalogClient({
             All Products
           </h1>
           <p className="mt-2 text-xs md:text-base text-text-secondary max-w-xl">
-            Browse available stock across KUYENI categories, filter by name or
+            Browse available stock across YECARA categories, filter by name or
             category, and switch between card and list views.
           </p>
         </div>

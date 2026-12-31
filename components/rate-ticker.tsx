@@ -247,7 +247,7 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
       </div>
 
       <div className="relative min-w-0 flex-1 overflow-hidden py-1.5 pl-4">
-        <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_120s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
+        <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_180s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
           {Array.from({ length: COPIES }, (_, dup) => (
             <div
               key={dup}
