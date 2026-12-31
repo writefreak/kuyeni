@@ -20,22 +20,18 @@ export default function Footer() {
         <div>
           <a
             href="/"
-            className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
+            className="flex items-center gap-2.5 text-text-primary font-heading font-semibold text-xl tracking-tight h-12 md:h-14"
           >
-            <div className="h-14 md:h-20">
-              <img
-                src="/yehkara.png"
-                alt="yehkara Logo"
-                className="h-full w-full object-cover"
-              />
-            </div>
+            <span>Y E C A R A</span>
           </a>
+
           <div>
             <span className="text-base font-display font-semibold">
               Making Lifestyle an Aura
             </span>
             <p className="mt-3 text-sm text-text-primary leading-relaxed max-w-xs">
-              YECARA gives every home and every person a true feeling of class.
+              <span className="font-bold"> YECARA</span> gives every home and
+              every person a true feeling of class.
             </p>
           </div>
         </div>

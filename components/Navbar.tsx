@@ -96,15 +96,9 @@ export default function Navbar() {
       >
         <a
           href="/"
-          className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
+          className="flex items-center gap-2.5 text-text-primary font-heading font-semibold text-xl tracking-tight h-12 md:h-14"
         >
-          <div className="h-12 md:h-14 w-full">
-            <img
-              src="/yehkara.png"
-              alt="yehkara Logo"
-              className="h-full w-full object-cover"
-            />
-          </div>
+          <span>Y E C A R A</span>
         </a>
 
         <div className="hidden md:flex items-center gap-7">
@@ -257,15 +251,9 @@ export default function Navbar() {
               <a
                 href="/"
                 onClick={() => setMenuOpen(false)}
-                className="flex items-center gap-2.5 text-text-primary font-heading font-extrabold text-xl tracking-tight"
+                className="flex items-center gap-2.5 text-text-primary font-heading font-semibold text-lg tracking-tight h-12"
               >
-                <div className="h-12 w-auto">
-                  <img
-                    src="/yehkara.png"
-                    alt="yehkara Logo"
-                    className="h-full w-auto object-contain"
-                  />
-                </div>
+                <span>Y E C A R A</span>
               </a>
               <button
                 type="button"

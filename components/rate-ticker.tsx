@@ -43,7 +43,7 @@ type TickerItem =
     };
 
 const COPIES = 4;
-const GOLD_TEXT = "text-[#8A6A00]";
+const GOLD_TEXT = "text-[#C49A00]";
 
 function formatNumber(value: number): string {
   return Math.round(value).toLocaleString("en-US");
@@ -64,7 +64,7 @@ function TrendArrow({
   return (
     <span
       aria-label={rising ? "increased" : "decreased"}
-      className={`inline-block text-[17px] leading-none ${
+      className={`inline-block text-[13px] leading-none ${
         isGood ? "text-emerald-600" : "text-rose-600"
       }`}
     >
@@ -77,7 +77,7 @@ function Separator() {
   return (
     <span
       aria-hidden="true"
-      className="text-[#C49A00] text-[14px] leading-none select-none"
+      className="text-[#C49A00] text-[11px] leading-none select-none"
     >
       ◆
     </span>
@@ -86,7 +86,7 @@ function Separator() {
 
 function RateEntry({
   pair,
-  pairClassName = "text-black",
+  pairClassName = "text-white",
   value,
   prefix = "₦",
   suffix = "",
@@ -104,13 +104,13 @@ function RateEntry({
   if (typeof value !== "number" || Number.isNaN(value)) return null;
 
   return (
-    <span className="inline-flex items-center gap-2 text-[16px] font-medium tracking-tight tabular-nums text-black">
+    <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight tabular-nums text-white">
       <span
         className={`font-semibold uppercase tracking-wide ${pairClassName}`}
       >
         {pair}
       </span>
-      <span className="font-semibold text-black">
+      <span className="font-semibold text-white">
         {prefix}
         {formatNumber(value)}
         {suffix}
@@ -124,7 +124,7 @@ function renderItem(item: TickerItem) {
   if (item.type === "label") {
     return (
       <span
-        className={`text-[14px] font-bold uppercase tracking-[0.1em] ${GOLD_TEXT}`}
+        className={`text-[11px] font-bold uppercase tracking-[0.1em] ${GOLD_TEXT}`}
       >
         {item.text}
       </span>
@@ -239,20 +239,23 @@ export function RateTicker({ rates }: { rates: ExchangeRatesData }) {
     <div
       role="region"
       aria-label="Live exchange rates"
-      className="group relative flex w-full items-center overflow-hidden border-b border-gray-200 bg-white text-black font-mono"
+      className="group relative flex w-full items-center overflow-hidden border-b border-gray-800 bg-black text-white font-mono"
     >
-      <div className="relative z-10 flex shrink-0 items-center gap-2 self-stretch border-r border-gray-200 bg-white px-3.5 text-[13px] font-bold uppercase tracking-[0.14em] text-black select-none">
-        <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-600" />
+      <div className="relative z-10 flex shrink-0 items-center gap-1.5 self-stretch border-r border-gray-800 bg-black px-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white select-none">
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-red-600"
+        />
         <span>LIVE</span>
       </div>
 
-      <div className="relative min-w-0 flex-1 overflow-hidden py-1.5 pl-4">
-        <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_180s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
+      <div className="relative min-w-0 flex-1 overflow-hidden py-1 pl-3">
+        <div className="flex w-max items-center whitespace-nowrap animate-[kufabi-marquee_260s_linear_infinite] group-hover:[animation-play-state:paused] group-active:[animation-play-state:paused]">
           {Array.from({ length: COPIES }, (_, dup) => (
             <div
               key={dup}
               aria-hidden={dup > 0 ? "true" : undefined}
-              className="flex items-center gap-5 pr-5"
+              className="flex items-center gap-4 pr-4"
             >
               {visibleItems.map((item, idx) => (
                 <Fragment key={`${dup}-${item.key}`}>
